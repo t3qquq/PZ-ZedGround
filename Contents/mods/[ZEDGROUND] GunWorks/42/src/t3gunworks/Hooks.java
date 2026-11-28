@@ -150,6 +150,26 @@ public final class Hooks {
         }
     }
 
+    // ---------------------------------------------------------------- PvP damage model (players)
+
+    public static float pvpWoundDamage(Object bodyDamage, int part, float damage, int damageType) {
+        try {
+            return t3gunworks.combat.PvpDamage.woundDamage(bodyDamage, part, damage, damageType);
+        } catch (Throwable t) {
+            Log.errorOnce("pvpWoundDamage", t);
+            return damage;
+        }
+    }
+
+    public static float clothingDefence(Object character, boolean bullet, float defence) {
+        try {
+            return t3gunworks.combat.PvpDamage.clothingDefence(character, bullet, defence);
+        } catch (Throwable t) {
+            Log.errorOnce("clothingDefence", t);
+            return defence;
+        }
+    }
+
     // ---------------------------------------------------------------- bullet damage overflow (players)
 
     public static void overflowEnter(Object bodyDamage, int part, float damage, int damageType) {
@@ -214,7 +234,10 @@ public final class Hooks {
 
     public static void hitProcessExit() {
         try {
-            if (t3gunworks.network.ServerHits.ballisticPacket()) t3gunworks.combat.TargetedWound.end();
+            if (t3gunworks.network.ServerHits.ballisticPacket()) {
+                t3gunworks.combat.TargetedWound.end();
+                t3gunworks.combat.PvpDamage.end();
+            }
         } catch (Throwable t) {
             Log.errorOnce("hitProcessExit", t);
         }

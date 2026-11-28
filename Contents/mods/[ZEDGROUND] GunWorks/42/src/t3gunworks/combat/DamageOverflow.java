@@ -30,6 +30,9 @@ import zombie.network.GameServer;
  *
  * Runs wherever vanilla applies the wound: the server in multiplayer (IsoPlayer.Hit skips it on clients for a
  * player attacker), the game itself in single player.
+ *
+ * A PvP model wound (PvpDamage) always overflows and uses vanilla's part shares: its part damage is already the
+ * wanted overall loss divided by the share, so OverflowDamage and HeadDamageShare do not apply to it.
  */
 public final class DamageOverflow {
     private static final int BULLET = 6;
@@ -41,6 +44,7 @@ public final class DamageOverflow {
         float damage;
         float healthBefore;
         float overallBefore;
+        boolean pvp;
     }
 
     private DamageOverflow() {}
@@ -50,11 +54,13 @@ public final class DamageOverflow {
         Pending p = PENDING.get();
         p.active = false;
         if (damageType != BULLET || !(bodyDamage instanceof BodyDamage bd)) return;
-        boolean changes = BallisticsConfig.overflowDamage || share(partIndex, true) > share(partIndex, false);
+        boolean pvp = PvpDamage.appliedFor(bodyDamage);
+        boolean changes = pvp || BallisticsConfig.overflowDamage || share(partIndex, true) > share(partIndex, false);
         if (!changes && !BallisticsConfig.logVerbose()) return;
         BodyPart part = partOf(bd, partIndex);
         if (part == null || !(damage > 0f)) return;
         p.active = true;
+        p.pvp = pvp;
         p.part = partIndex;
         p.damage = damage;
         p.healthBefore = part.getHealth();
@@ -69,11 +75,11 @@ public final class DamageOverflow {
         if (!(bodyDamage instanceof BodyDamage bd)) return;
 
         float vanillaShare = share(p.part, false);
-        float realShare = share(p.part, true);
+        float realShare = p.pvp ? vanillaShare : share(p.part, true);
         float absorbed = Math.min(p.damage, Math.max(0f, p.healthBefore));
         float overflow = Math.max(0f, p.damage - Math.max(0f, p.healthBefore));
         float extra = absorbed * Math.max(0f, realShare - vanillaShare);
-        if (BallisticsConfig.overflowDamage) extra += overflow * realShare;
+        if (p.pvp || BallisticsConfig.overflowDamage) extra += overflow * realShare;
         if (!(extra > 0.0001f)) {
             logWound(bd, p, vanillaShare, realShare, overflow, 0f, 0f);
             return;
@@ -130,7 +136,7 @@ public final class DamageOverflow {
     private static void logWound(BodyDamage bd, Pending p, float vanillaShare, float realShare, float overflow, float extra, float applied) {
         if (!BallisticsConfig.logVerbose()) return;
         BodyPart part = partOf(bd, p.part);
-        Log.info(String.format("wound: %s part=%s damage=%.1f partHealth %.1f->%.1f overflow=%.1f share=%.2f (vanilla %.2f) extra=%.1f (applied %.1f) overall %.1f->%.1f",
+        Log.info(String.format((p.pvp ? "pvp " : "") + "wound: %s part=%s damage=%.1f partHealth %.1f->%.1f overflow=%.1f share=%.2f (vanilla %.2f) extra=%.1f (applied %.1f) overall %.1f->%.1f",
             bd.getParentChar(), BodyPartType.ToString(BodyPartType.FromIndex(p.part)), p.damage, p.healthBefore,
             part == null ? -1f : part.getHealth(), overflow, realShare, vanillaShare, extra, applied,
             p.overallBefore, bd.getOverallBodyHealth()));

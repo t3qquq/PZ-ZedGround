@@ -13,6 +13,9 @@ import me.zed_0xff.zombie_buddy.Patch;
  *       - part, damage, damage type (6 = bullet), pain; bullet damage overflow (combat.DamageOverflow)
  *   zombie.network.fields.hit.Hit.roll(IsoGameCharacter, IsoGameCharacter, HandWeapon)
  *       - the server recomputes the hit's head value here (42.21: WeaponHit.process / isHitHead / isHitLegs)
+ *   zombie.characters.IsoGameCharacter.getBodyPartClothingDefense(Integer, boolean, boolean)
+ *       - part, bite, bullet; read by DamageFromWeapon as a chance to block the whole round. A PvP model wound
+ *         (combat.PvpDamage) gets 0 here and uses the defence as a fixed reduction instead
  */
 public final class WoundPatches {
 
@@ -27,8 +30,9 @@ public final class WoundPatches {
     @Patch(className = "zombie.characters.BodyDamage.BodyDamage", methodName = "applyDamageFromWeapon")
     public static class ApplyDamageFromWeapon {
         @Patch.OnEnter
-        public static void enter(@Patch.This Object self, @Patch.Argument(0) int part, @Patch.Argument(1) float damage,
-                                 @Patch.Argument(2) int damageType) {
+        public static void enter(@Patch.This Object self, @Patch.Argument(0) int part,
+                                 @Patch.Argument(value = 1, readOnly = false) float damage, @Patch.Argument(2) int damageType) {
+            damage = Hooks.pvpWoundDamage(self, part, damage, damageType);
             Hooks.overflowEnter(self, part, damage, damageType);
         }
 
@@ -56,6 +60,15 @@ public final class WoundPatches {
         @Patch.OnExit
         public static void exit(@Patch.This Object self, @Patch.Return boolean kept) {
             Hooks.hitRolled(self, kept);
+        }
+    }
+
+    @Patch(className = "zombie.characters.IsoGameCharacter", methodName = "getBodyPartClothingDefense")
+    public static class ClothingDefense {
+        @Patch.OnExit
+        public static void exit(@Patch.This Object self, @Patch.Argument(2) boolean bullet,
+                                @Patch.Return(readOnly = false) float defence) {
+            defence = Hooks.clothingDefence(self, bullet, defence);
         }
     }
 

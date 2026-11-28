@@ -36,6 +36,7 @@ import zombie.vehicles.BaseVehicle;
  *   - no hit-chance roll (the projectile already decided whether it hit)
  *   - no target selection (the projectile says who and which body part)
  *   - damage is scaled by the round's remaining energy (sandbox DamageFalloff)
+ *   - a player's wound comes from the round's energy (PvpDamage) instead of vanilla's weapon roll
  * Everything else - damage range, crits, hit reactions, blood, clothing defence, head/limb multipliers,
  * zombie stagger/knockdown, sounds, XP, maintenance XP, network hit packets - is vanilla.
  */
@@ -163,12 +164,16 @@ public final class DamageBridge {
             if (owner.isLocalPlayer() || owner.isNpc()) {
                 boolean exact = BallisticsConfig.hitLocations && bodyPartType >= 0 && target instanceof IsoPlayer;
                 if (exact) TargetedWound.begin(target, bodyPartType);
+                // Single player applies the wound right here (in multiplayer the server does, ServerHits).
+                boolean pvp = !GameClient.client && !GameServer.server && PvpDamage.appliesTo(target);
+                if (pvp) PvpDamage.begin(target, g.profile, speedRatio);
                 impact = ImpactEvents.hasListeners() ? describe(g, target, bodyPart, bodyPartType, speedRatio, pierced, p, res, split) : null;
                 if (impact != null) ImpactEvents.applying(impact);
                 try {
                     hitDamage = target.Hit(weapon, owner, split, false, rangeDel);
                 } finally {
                     if (exact) TargetedWound.end();
+                    if (pvp) PvpDamage.end();
                     if (impact != null) ImpactEvents.applied();
                 }
                 cm.applyMeleeEnduranceLoss(owner, target, weapon, hitDamage);

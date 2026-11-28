@@ -43,6 +43,16 @@ public final class BallisticsConfig {
     public static volatile boolean overflowDamage = true;
     /** Share of a head wound that counts against the overall health (vanilla 0.6). */
     public static volatile double headDamageShare = 1.0;
+    /** PvP damage model: player wounds from the round's energy (combat.PvpDamage) instead of vanilla's weapon roll. */
+    public static volatile boolean pvpDamageModel = true;
+    /** Overall health per sqrt(joule) of the energy a round still has (5.56 at the muzzle: about 40). */
+    public static volatile double pvpDamageScale = 1.0;
+    /** Head multiplier of the PvP model (the neck takes 0.75 of it). */
+    public static volatile double pvpHeadMultiplier = 2.35;
+    /** Torso and groin multiplier for full-power and heavy rifles. */
+    public static volatile double pvpRifleBodyMultiplier = 1.3;
+    /** Share bullet defence 100 takes off a PvP wound (vanilla clothing would block the round by chance). */
+    public static volatile double pvpArmorReduction = 0.5;
     /** Server-wide switch for the shot / wound / network log lines (same output as the verbose + network switches). */
     public static volatile boolean debugLog = true;
 
@@ -87,7 +97,8 @@ public final class BallisticsConfig {
         "Enabled", "UseInIsoView", "GravityScale", "VelocityScale", "DragScale", "DamageFalloff",
         "ProjectileLifetime", "MaxDistanceMultiplier", "MaxDistanceCap", "Penetration", "HitLocations",
         "ZeroDistance", "SpreadScale", "ServerValidation", "FurnitureCollision", "OverflowDamage",
-        "HeadDamageShare", "DebugLog",
+        "HeadDamageShare", "PvpDamageModel", "PvpDamageScale", "PvpHeadMultiplier", "PvpRifleBodyMultiplier",
+        "PvpArmorReduction", "DebugLog",
         "Gunplay", "SwayAimingL0", "SwayAimingL10", "RecoilAimingL0", "RecoilAimingL10", "RecoilRampMax",
         "RecoilRampTime", "SteadyCutL0", "SteadyCutL10", "SteadyHoldBase", "SteadyHoldPerFitness",
         "SteadyRefillBase", "SteadyRefillPerFitness", "AdsSpreadScale", "AdsInertia", "AdsRaiseSpeed", "AdsRest",
@@ -117,6 +128,11 @@ public final class BallisticsConfig {
             furnitureCollision = bool(so, "FurnitureCollision", furnitureCollision);
             overflowDamage = bool(so, "OverflowDamage", overflowDamage);
             headDamageShare = num(so, "HeadDamageShare", headDamageShare, 0.1, 2);
+            pvpDamageModel = bool(so, "PvpDamageModel", pvpDamageModel);
+            pvpDamageScale = num(so, "PvpDamageScale", pvpDamageScale, 0.1, 5);
+            pvpHeadMultiplier = num(so, "PvpHeadMultiplier", pvpHeadMultiplier, 1, 5);
+            pvpRifleBodyMultiplier = num(so, "PvpRifleBodyMultiplier", pvpRifleBodyMultiplier, 1, 3);
+            pvpArmorReduction = num(so, "PvpArmorReduction", pvpArmorReduction, 0, 1);
             debugLog = bool(so, "DebugLog", debugLog);
             gunplay = bool(so, "Gunplay", gunplay);
             swayAimingL0 = num(so, "SwayAimingL0", swayAimingL0, 0, 6);
@@ -244,7 +260,9 @@ public final class BallisticsConfig {
             + " maxDist=" + maxDistanceMultiplier + "x/cap " + maxDistanceCap + " penetration=" + penetration
             + " hitLocations=" + hitLocations + " zero=" + zeroDistance + " spread=" + spreadScale
             + " serverValidation=" + serverValidation + " furniture=" + furnitureCollision
-            + " overflow=" + overflowDamage + " headShare=" + headDamageShare + " debugLog=" + debugLog
+            + " overflow=" + overflowDamage + " headShare=" + headDamageShare
+            + " pvpModel=" + pvpDamageModel + " pvpScale=" + pvpDamageScale + " pvpHead=" + pvpHeadMultiplier
+            + " pvpRifleBody=" + pvpRifleBodyMultiplier + " pvpArmor=" + pvpArmorReduction + " debugLog=" + debugLog
             + " gunplay=" + gunplay + " sway L0/L10=" + swayAimingL0 + "/" + swayAimingL10
             + " recoil L0/L10=" + recoilAimingL0 + "/" + recoilAimingL10 + " ramp=" + recoilRampMax + "@" + recoilRampTime + "s"
             + " steadyCut=" + steadyCutL0 + "/" + steadyCutL10 + " hold=" + steadyHoldBase + "+" + steadyHoldPerFitness + "*fit"
