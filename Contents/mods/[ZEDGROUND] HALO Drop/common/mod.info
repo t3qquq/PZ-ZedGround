@@ -8,3 +8,4 @@ modversion=0.1.0
 javaJarFile=media/java/client/HaloDropClient.jar
 javaPkgName=halodropclient
 ZBVersionMin=2.0.0
+author=t3qquq

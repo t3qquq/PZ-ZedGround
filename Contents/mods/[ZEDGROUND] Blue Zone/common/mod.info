@@ -6,3 +6,4 @@ modversion=0.1.0
 javaJarFile=media/java/client/BlueZoneWall.jar
 javaPkgName=t3bluezone
 ZBVersionMin=2.0.0
+author=t3qquq

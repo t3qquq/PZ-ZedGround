@@ -6,3 +6,4 @@ modversion=0.4.0
 javaJarFile=media/java/client/ZedManagerView.jar
 javaPkgName=t3zedmanager
 ZBVersionMin=2.0.0
+author=t3qquq
