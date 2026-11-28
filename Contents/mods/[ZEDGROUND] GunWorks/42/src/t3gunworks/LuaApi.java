@@ -130,6 +130,7 @@ public final class LuaApi {
     public static String stats() {
         String s = BallisticsManager.INSTANCE.stats();
         if (zombie.network.GameServer.server) s += " | server checked=" + ServerValidator.checked + " rejected=" + ServerValidator.rejected;
+        s += " | " + t3gunworks.effects.ImpactNoise.stats() + " | " + t3gunworks.effects.NearMiss.stats();
         Log.info(s);
         return s;
     }

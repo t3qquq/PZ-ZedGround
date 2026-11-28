@@ -198,6 +198,15 @@ public final class Hooks {
         }
     }
 
+    /** TracerInfo.process entry (client): another player's round end point, checked for a near miss. */
+    public static void remoteTracer(Object tracer, Object wielder) {
+        try {
+            t3gunworks.effects.NearMiss.remoteTracer(tracer, wielder);
+        } catch (Throwable t) {
+            Log.errorOnce("remoteTracer", t);
+        }
+    }
+
     public static void hitPacketExit() {
         try {
             t3gunworks.network.ServerHits.packetExit();

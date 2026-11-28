@@ -516,6 +516,7 @@ public final class BallisticsManager {
         IsoGridSquare far = (edx != 0 || edy != 0) ? collision.world.square(tx + edx, ty + edy, tz) : null;
         int material = t3gunworks.effects.ImpactMaterial.resolve(kind, sq, far, edx, edy);
         double ratio = p.speed() / Math.max(1.0, p.muzzleVelocity);
+        localImpactNoise(p, point, ratio, "world");
         try {
             t3gunworks.effects.ImpactEffects.INSTANCE.impact(point, nx, ny, nu, impactDir, kind, tx, ty, tz, edx, edy, material,
                 g.profile, ratio * ratio, GameClient.client);
@@ -563,6 +564,17 @@ public final class BallisticsManager {
         }
     }
 
+    /**
+     * Impact noise of a player round in single player. In multiplayer the server makes it from the hit packet's
+     * end points (network.ServerHits), so clients never do.
+     */
+    private void localImpactNoise(BallisticProjectile p, V3 point, double ratio, String what) {
+        ShotGroup g = p.group;
+        if (g == null || g.test || g.shooter == null || g.profile == null || GameClient.client || GameServer.server) return;
+        double energy = g.profile.energy(g.profile.muzzleVelocity * ratio);
+        t3gunworks.effects.ImpactNoise.emit(g.shooter, point.x, point.y, point.u, energy, g.seq, g.shooter.getX(), g.shooter.getY(), what);
+    }
+
     /** Multiplayer tracer for other clients (vanilla TracerInfo inside the hit packet). */
     private void tracer(BallisticProjectile p, IsoGridSquare sq) {
         if (!GameClient.client || p.group.test) return;
@@ -606,6 +618,7 @@ public final class BallisticsManager {
         int tx = (int) Math.floor(p.position.x), ty = (int) Math.floor(p.position.y);
         int tz = (int) Math.floor(BallisticsUnits.metersToLevels(p.position.u) + 1e-6);
         int material = sq != null ? t3gunworks.effects.ImpactMaterial.resolve(WorldCollision.HIT_FURNITURE, sq, null, 0, 0) : 0;
+        localImpactNoise(p, p.position, vl / Math.max(1.0, p.muzzleVelocity), "object");
         if (!GameServer.server && !p.group.test) {
             try {
                 // furniture a mod models precisely (claimed tile, it does not move): a hole facing the round + debris;

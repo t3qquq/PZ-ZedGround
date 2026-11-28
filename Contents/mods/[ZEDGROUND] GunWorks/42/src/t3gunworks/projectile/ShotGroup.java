@@ -17,6 +17,8 @@ import t3gunworks.weapon.BallisticProfile;
  */
 public final class ShotGroup {
     public static final int MAX_TARGETS = 12;
+    /** End points (TracerInfo) one shot reports; the server reads no more than this many either. */
+    public static final int MAX_TRACERS = 8;
 
     public long seq;
     public IsoPlayer shooter;
@@ -39,7 +41,7 @@ public final class ShotGroup {
     public final boolean[] crit = new boolean[MAX_TARGETS];
     public final boolean[] helmetFall = new boolean[MAX_TARGETS];
     public int targetCount;
-    public final ArrayList<TracerInfo> tracers = new ArrayList<>(8);
+    public final ArrayList<TracerInfo> tracers = new ArrayList<>(MAX_TRACERS);
 
     public ShotGroup() {
         for (int i = 0; i < MAX_TARGETS; i++) hits[i] = new ArrayList<>(4);
@@ -85,7 +87,7 @@ public final class ShotGroup {
     }
 
     public void addTracer(TracerInfo t) {
-        if (tracers.size() < 8) tracers.add(t);
+        if (tracers.size() < MAX_TRACERS) tracers.add(t);
     }
 
     public boolean complete() { return pelletsAlive <= 0; }

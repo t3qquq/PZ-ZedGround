@@ -127,6 +127,7 @@ public final class NpcBallistics {
         out.rawset("ox", muzzle.x); out.rawset("oy", muzzle.y); out.rawset("ou", muzzle.u);
         out.rawset("v0", v0); out.rawset("g", g); out.rawset("k", k);
         out.rawset("range", range); out.rawset("life", lifetime);
+        out.rawset("m", prof.massGrams); // 1.7.0: lets clients tell a heavy crack from a light one (effects.NearMiss)
         KahluaTable dirs = LuaManager.platform.newTable();
         out.rawset("dirs", dirs);
 
@@ -167,13 +168,17 @@ public final class NpcBallistics {
         if (!(v0 > 1) || !Double.isFinite(ox + oy + ou + g + k + range)) return;
         Object dirsObj = t.rawget("dirs");
         if (!(dirsObj instanceof KahluaTable dirs)) return;
+        double mass = num(t, "m"); // absent from launches of servers older than 1.7.0: NaN
+        int pellets = (int) Math.max(1, Math.min(16, Double.isFinite(num(t, "pellets")) ? num(t, "pellets") : 1));
         muzzle.set(ox, oy, ou);
         for (int i = 1; i <= 16; i++) {
             if (!(dirs.rawget((double) i) instanceof KahluaTable d)) break;
             tmp.set(num(d, "x"), num(d, "y"), num(d, "u"));
             if (!tmp.finite() || tmp.length() < 0.5) continue;
             tmp.normalize();
-            spawn(0, muzzle, tmp, v0, g, k, range, life > 0 ? life : 3.0, false, true);
+            Round rd = spawn(0, muzzle, tmp, v0, g, k, range, life > 0 ? life : 3.0, false, true);
+            if (Double.isFinite(mass) && mass > 0) rd.p.massGrams = mass;
+            rd.pellets = pellets;
         }
     }
 
@@ -299,13 +304,19 @@ public final class NpcBallistics {
                     smash(p, res.windows.window[i]);
                 }
             }
+            double alongStart = p.traveled;
+            IsoGameCharacter hitBody = hit && res.kind == ProjectileCollision.CHARACTER ? res.character : null;
             if (hit) {
                 p.traveled += seg * tStop;
                 p.position.set(res.point);
-                out = impact(rd, out);
             } else {
                 p.traveled += seg;
             }
+            if (!p.nearMissDone && !zombie.network.GameServer.server) {
+                t3gunworks.effects.NearMiss.liveStep(p, p.previousPosition.x, p.previousPosition.y, p.previousPosition.u,
+                    alongStart, rd.pellets > 1, hitBody);
+            }
+            if (hit) out = impact(rd, out);
             if (!p.alive) return out;
             if (rangeEnd || p.traveled >= p.maxDistance || p.age >= p.maxLifetime
                     || p.speed() < Math.min(BallisticsConfig.MIN_SPEED, 0.25 * p.muzzleVelocity)) {
@@ -411,6 +422,10 @@ public final class NpcBallistics {
             default -> {
                 e.rawset("kind", "world");
                 p.alive = false;
+                if (rd.profile != null && rd.shooter != null) {
+                    t3gunworks.effects.ImpactNoise.emit(rd.shooter, p.position.x, p.position.y, p.position.u,
+                        rd.profile.energy(rd.profile.muzzleVelocity * ratio), -(long) rd.id, rd.shooter.getX(), rd.shooter.getY(), "npc round");
+                }
             }
         }
         return append(out, e);

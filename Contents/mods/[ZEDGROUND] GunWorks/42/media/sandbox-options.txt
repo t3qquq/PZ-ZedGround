@@ -212,6 +212,42 @@ option GunWorks.DebugLog
     translation = GunWorks_DebugLog,
 }
 
+option GunWorks.ImpactNoise
+{
+    type = boolean,
+    default = true,
+    page = GunWorks,
+    translation = GunWorks_ImpactNoise,
+}
+
+option GunWorks.ImpactNoiseScale
+{
+    type = double,
+    min = 0.25,
+    max = 3.0,
+    default = 1.0,
+    page = GunWorks,
+    translation = GunWorks_ImpactNoiseScale,
+}
+
+option GunWorks.NearMiss
+{
+    type = boolean,
+    default = true,
+    page = GunWorks,
+    translation = GunWorks_NearMiss,
+}
+
+option GunWorks.NearMissVolume
+{
+    type = double,
+    min = 0.0,
+    max = 2.0,
+    default = 1.0,
+    page = GunWorks,
+    translation = GunWorks_NearMissVolume,
+}
+
 option GunWorks.Gunplay
 {
     type = boolean,

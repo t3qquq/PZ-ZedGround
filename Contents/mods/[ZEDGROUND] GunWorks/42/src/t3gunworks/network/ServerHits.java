@@ -9,6 +9,8 @@ import t3gunworks.Log;
 import t3gunworks.combat.PvpDamage;
 import t3gunworks.combat.TargetedWound;
 import t3gunworks.config.BallisticsConfig;
+import t3gunworks.effects.ImpactNoise;
+import t3gunworks.projectile.ShotGroup;
 import t3gunworks.weapon.BallisticProfile;
 import t3gunworks.weapon.WeaponBallisticsResolver;
 import zombie.CombatManager;
@@ -18,6 +20,7 @@ import zombie.characters.animals.IsoAnimal;
 import zombie.inventory.types.HandWeapon;
 import zombie.network.GameServer;
 import zombie.network.fields.hit.Hit;
+import zombie.network.fields.hit.TracerInfo;
 import zombie.network.packets.hit.PlayerHit;
 import zombie.vehicles.BaseVehicle;
 
@@ -94,9 +97,65 @@ public final class ServerHits {
             }
             if (packetBallistic) ballisticPackets++;
             capHits(packets, counted);
+            impactNoise(packets);
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.errorOnce("reading a hit packet on the server (vanilla hit rules apply)", e);
             packetBallistic = false;
+        }
+    }
+
+    /** Server-made impact noises, one key per hit packet (= one trigger pull). */
+    private static long noiseShots;
+    private static Field tracersField;
+    private static boolean tracersUnreadable;
+    /** Shooter muzzle height above the feet used for the end point distance (standing). */
+    private static final double MUZZLE_HEIGHT = 1.38;
+    /** End points further than the weapon's range plus this are not believed (metres). */
+    private static final double RANGE_SLACK = 5.0;
+
+    /**
+     * Impact noise for a player's shot (effects.ImpactNoise). The shooting client put one end point per pellet into
+     * the packet (vanilla TracerInfo, the same list in every sub-packet, so the first one is read); end points with a
+     * square are rounds that stopped in cover or the ground (BallisticsManager.worldImpact / objectHit), the others hit
+     * a body or a vehicle or ran out of range and make no noise. The energy at the end point is worked out here from
+     * the distance (PvpDamage.serverSpeedRatio), so a client cannot make louder noises than its round could.
+     */
+    private static void impactNoise(List<?> packets) throws ReflectiveOperationException {
+        if (!BallisticsConfig.impactNoise || tracersUnreadable || packetShooter == null || packetWeapon == null
+            || !packetWeapon.isAimedFirearm() || packets.isEmpty()) return;
+        Object entry = packets.get(0);
+        if (entry == null || !(subPacket.invoke(entry) instanceof PlayerHit first)) return;
+        if (tracersField == null) {
+            try {
+                tracersField = PlayerHit.class.getDeclaredField("tracers");
+                tracersField.setAccessible(true);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                tracersUnreadable = true;
+                Log.error("PlayerHit.tracers not found; the server makes no impact noise for player shots", e);
+                return;
+            }
+        }
+        if (!(tracersField.get(first) instanceof List<?> tracers) || tracers.isEmpty()) return;
+        BallisticProfile prof = WeaponBallisticsResolver.resolve(packetWeapon);
+        double maxDist = WeaponBallisticsResolver.maxDistance(packetWeapon, prof, false) + RANGE_SLACK;
+        double sx = packetShooter.getX(), sy = packetShooter.getY();
+        double su = t3gunworks.BallisticsUnits.levelsToMeters(packetShooter.getZ()) + MUZZLE_HEIGHT;
+        long key = ++noiseShots;
+        int n = 0;
+        for (Object o : tracers) {
+            if (++n > ShotGroup.MAX_TRACERS) break;
+            if (!(o instanceof TracerInfo t) || !t.hasEndPosition || !t.hasSquare) continue;
+            double ex = t.endX, ey = t.endY, eu = t3gunworks.BallisticsUnits.levelsToMeters(t.endZ);
+            double dx = ex - sx, dy = ey - sy, du = eu - su;
+            double dist = Math.sqrt(dx * dx + dy * dy + du * du);
+            if (!Double.isFinite(dist) || dist > maxDist) {
+                Log.warnOnce("noise-far-" + packetShooter.getUsername(), "impact noise: end point " + String.format("%.0fm", dist)
+                    + " from " + packetShooter.getUsername() + " is beyond the range of " + packetWeapon.getFullType()
+                    + String.format(" (%.0fm); ignored (logged once per player)", maxDist));
+                continue;
+            }
+            double energy = prof.energy(prof.muzzleVelocity * PvpDamage.serverSpeedRatio(prof, dist, false));
+            ImpactNoise.emit(packetShooter, ex, ey, eu, energy, key, sx, sy, "server, " + packetShooter.getUsername());
         }
     }
 

@@ -32,6 +32,8 @@ public final class BallisticProjectile {
 
     public ShotGroup group;
     public boolean alive;
+    /** The near-miss check for the local listener has been decided (effects.NearMiss). */
+    public boolean nearMissDone;
 
     // debug trail (only filled when trajectory debugging is on)
     public final float[] trail = new float[3 * 64];
@@ -67,5 +69,6 @@ public final class BallisticProjectile {
         trailCount = 0;
         tracer = false;
         penetrationLeft = 0;
+        nearMissDone = false;
     }
 }

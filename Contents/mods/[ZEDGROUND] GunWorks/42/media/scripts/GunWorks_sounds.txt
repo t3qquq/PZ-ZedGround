@@ -1,0 +1,722 @@
+/* GunWorks: rounds passing close by (effects.NearMiss). The game picks one clip at random each time.
+   Clips and their settings: Physical Bullets 1.5.7 by Alkanshel, used for ZEDGROUND with permission. */
+module Base
+{
+    sound GunWorks_CrackHeavy
+    {
+        category = World,
+        is3D = true,
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy01.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy02.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy03.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy04.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy05.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy06.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy07.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy08.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy09.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy10.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy11.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy12.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy13.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy14.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy15.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy16.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy17.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy18.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy19.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy20.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy21.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy22.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy23.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy24.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy25.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy26.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy27.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy28.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy29.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy30.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy31.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy32.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy33.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy34.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy35.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy36.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy37.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy38.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy39.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_heavy40.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+    }
+
+    sound GunWorks_CrackLight
+    {
+        category = World,
+        is3D = true,
+        clip
+        {
+            file = media/sound/GunWorks/crack_light01.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light02.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light03.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light04.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light05.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light06.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light07.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light08.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light09.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light10.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light11.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light12.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light13.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light14.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light15.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light16.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light17.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light18.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light19.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light20.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light21.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light22.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light23.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light24.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light25.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light26.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/crack_light27.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.45,
+        }
+    }
+
+    sound GunWorks_Whizz
+    {
+        category = World,
+        is3D = true,
+        clip
+        {
+            file = media/sound/GunWorks/whizz01.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz02.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz03.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz04.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz05.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz06.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz07.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz08.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz09.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz10.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz11.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz12.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz13.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz14.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz15.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz16.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz17.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz18.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz19.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz20.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz21.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz22.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz23.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz24.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz25.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz26.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz27.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz28.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz29.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz30.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz31.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz32.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+        clip
+        {
+            file = media/sound/GunWorks/whizz33.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.4,
+        }
+    }
+}

@@ -53,6 +53,14 @@ public final class BallisticsConfig {
     public static volatile double pvpRifleBodyMultiplier = 1.3;
     /** Share bullet defence 100 takes off a PvP wound (vanilla clothing would block the round by chance). */
     public static volatile double pvpArmorReduction = 0.5;
+    /** Rounds stopping in cover or the ground make a noise zombies hear (effects.ImpactNoise). */
+    public static volatile boolean impactNoise = true;
+    /** Multiplies the hearing radius of impact noises (9mm: 6 tiles at 1.0). */
+    public static volatile double impactNoiseScale = 1.0;
+    /** Crack / whizz of rounds passing close to the local player (effects.NearMiss). */
+    public static volatile boolean nearMiss = true;
+    /** Volume of the near-miss sounds. */
+    public static volatile double nearMissVolume = 1.0;
     /** Server-wide switch for the shot / wound / network log lines (same output as the verbose + network switches). */
     public static volatile boolean debugLog = true;
 
@@ -98,7 +106,7 @@ public final class BallisticsConfig {
         "ProjectileLifetime", "MaxDistanceMultiplier", "MaxDistanceCap", "Penetration", "HitLocations",
         "ZeroDistance", "SpreadScale", "ServerValidation", "FurnitureCollision", "OverflowDamage",
         "HeadDamageShare", "PvpDamageModel", "PvpDamageScale", "PvpHeadMultiplier", "PvpRifleBodyMultiplier",
-        "PvpArmorReduction", "DebugLog",
+        "PvpArmorReduction", "DebugLog", "ImpactNoise", "ImpactNoiseScale", "NearMiss", "NearMissVolume",
         "Gunplay", "SwayAimingL0", "SwayAimingL10", "RecoilAimingL0", "RecoilAimingL10", "RecoilRampMax",
         "RecoilRampTime", "SteadyCutL0", "SteadyCutL10", "SteadyHoldBase", "SteadyHoldPerFitness",
         "SteadyRefillBase", "SteadyRefillPerFitness", "AdsSpreadScale", "AdsInertia", "AdsRaiseSpeed", "AdsRest",
@@ -134,6 +142,10 @@ public final class BallisticsConfig {
             pvpRifleBodyMultiplier = num(so, "PvpRifleBodyMultiplier", pvpRifleBodyMultiplier, 1, 3);
             pvpArmorReduction = num(so, "PvpArmorReduction", pvpArmorReduction, 0, 1);
             debugLog = bool(so, "DebugLog", debugLog);
+            impactNoise = bool(so, "ImpactNoise", impactNoise);
+            impactNoiseScale = num(so, "ImpactNoiseScale", impactNoiseScale, 0.25, 3);
+            nearMiss = bool(so, "NearMiss", nearMiss);
+            nearMissVolume = num(so, "NearMissVolume", nearMissVolume, 0, 2);
             gunplay = bool(so, "Gunplay", gunplay);
             swayAimingL0 = num(so, "SwayAimingL0", swayAimingL0, 0, 6);
             swayAimingL10 = num(so, "SwayAimingL10", swayAimingL10, 0, 6);
@@ -263,6 +275,7 @@ public final class BallisticsConfig {
             + " overflow=" + overflowDamage + " headShare=" + headDamageShare
             + " pvpModel=" + pvpDamageModel + " pvpScale=" + pvpDamageScale + " pvpHead=" + pvpHeadMultiplier
             + " pvpRifleBody=" + pvpRifleBodyMultiplier + " pvpArmor=" + pvpArmorReduction + " debugLog=" + debugLog
+            + " impactNoise=" + impactNoise + "x" + impactNoiseScale + " nearMiss=" + nearMiss + " vol " + nearMissVolume
             + " gunplay=" + gunplay + " sway L0/L10=" + swayAimingL0 + "/" + swayAimingL10
             + " recoil L0/L10=" + recoilAimingL0 + "/" + recoilAimingL10 + " ramp=" + recoilRampMax + "@" + recoilRampTime + "s"
             + " steadyCut=" + steadyCutL0 + "/" + steadyCutL10 + " hold=" + steadyHoldBase + "+" + steadyHoldPerFitness + "*fit"
