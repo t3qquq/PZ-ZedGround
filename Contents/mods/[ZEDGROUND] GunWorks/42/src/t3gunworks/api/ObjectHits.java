@@ -5,7 +5,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import t3gunworks.Log;
 
 /**
- * Lets other mods put their own objects in a round's way (added in 1.4.1). Project Viewpoint: Physics Props uses it
+ * Lets other mods put their own objects in a round's way (added in 1.4.1). a physics-props mod uses it
  * so a shot prop is pushed by the round's momentum.
  *
  * <p>Every straight piece of a round's flight (on the machine that flies it: single player, or the shooter's client)
@@ -34,7 +34,7 @@ public final class ObjectHits {
 
     /**
      * Optional (added in 1.4.4): a mod that models a tile's furniture precisely (and reports it through its
-     * {@link Target}) can claim the tile, so True Ballistics drops its own coarse furniture box there (a box inset
+     * {@link Target}) can claim the tile, so GunWorks drops its own coarse furniture box there (a box inset
      * 0.15 m from the tile edges, 0.9 m or 1.9 m tall) and only the mod's real shape stops rounds. Trees, walls,
      * doors, windows and floors are never affected.
      */

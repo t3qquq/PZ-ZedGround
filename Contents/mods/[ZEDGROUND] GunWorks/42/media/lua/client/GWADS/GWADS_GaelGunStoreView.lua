@@ -1,6 +1,4 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
 --[[
 GaelGunStore's scope overlay (lua/client/UI/GGS_ScopeCrosshair.lua, global GGS_ScopeCrosshair) is made for the
 top-down view: while you aim with an optic it draws a full-screen lens border, a black mask and peripheral
@@ -18,15 +16,15 @@ its handler is taken off Events.OnPlayerUpdate (vanilla Events.X.Remove) and a w
 local wrapped = false
 
 local function viewOn()
-    return PVADS_viewOn ~= nil and PVADS_viewOn() == true
+    return GWADS_viewOn ~= nil and GWADS_viewOn() == true
 end
 
 local function wrap()
     if wrapped then return end
     local SC = rawget(_G, "GGS_ScopeCrosshair")
     if type(SC) ~= "table" or type(SC.updatePlayer) ~= "function" then return end
-    if PVADS.bindJava then PVADS.bindJava() end
-    if not PVADS_viewOn then return end                       -- Java part not loaded: leave the pack alone
+    if GWADS.bindJava then GWADS.bindJava() end
+    if not GWADS_viewOn then return end                       -- Java part not loaded: leave the pack alone
     wrapped = true
     local origUpdate, origAlign = SC.updatePlayer, SC.alignShotToReticle
     local hidden = false
@@ -50,7 +48,7 @@ local function wrap()
             return origAlign(playerObj, state)
         end
     end
-    PVADS.log("GaelGunStore: its top-down scope overlay and shot cursor warp are off while Viewpoint draws the view")
+    GWADS.log("GaelGunStore: its top-down scope overlay and shot cursor warp are off while Viewpoint draws the view")
 end
 
 Events.OnGameStart.Add(wrap)

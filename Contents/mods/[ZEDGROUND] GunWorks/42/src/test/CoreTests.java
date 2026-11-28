@@ -12,9 +12,9 @@ import t3gunworks.weapon.BallisticProfile;
 
 /**
  * Offline tests for the pure parts of the mod (no game running): calibre recognition, physics,
- * tile traversal, hitboxes, deterministic randomness. Run: java -cp build/classes:test-classes VtbTests
+ * tile traversal, hitboxes, deterministic randomness. Run: java -cp build/classes:test-classes CoreTests
  */
-public class VtbTests {
+public class CoreTests {
     static int passed, failed;
 
     static void check(boolean ok, String what) {

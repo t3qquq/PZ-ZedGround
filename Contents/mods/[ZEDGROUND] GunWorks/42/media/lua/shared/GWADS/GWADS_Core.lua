@@ -1,94 +1,92 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
 --[[
-Project Viewpoint - ADS & Optics : core profile system and public compatibility API.
+GunWorks - ADS & Optics : core profile system and public compatibility API.
 
 Profile hierarchy (later wins):
     generated (meshscan of the installed scripts/meshes)
-  > weapon family defaults            PVADS.RegisterWeaponFamily
-  > individual weapon profile         PVADS.RegisterWeaponProfile
-  > optic profile                     PVADS.RegisterOpticProfile
-  > weapon + optic override           PVADS.RegisterWeaponOpticOverride
-  > adapters (code)                   PVADS.RegisterADSAdapter
+  > weapon family defaults            GWADS.RegisterWeaponFamily
+  > individual weapon profile         GWADS.RegisterWeaponProfile
+  > optic profile                     GWADS.RegisterOpticProfile
+  > weapon + optic override           GWADS.RegisterWeaponOpticOverride
+  > adapters (code)                   GWADS.RegisterADSAdapter
   > the player's own calibration      (saved by the in-game calibrator)
 
 Geometry is in weapon model space: Y = barrel forward, Z = up, same units as script attachments.
 ]]
 
-PVADS = PVADS or {}
-PVADS.VERSION = "1.9.1"
+GWADS = GWADS or {}
+GWADS.VERSION = "1.9.1"
 
--- Bind the Java side (table PVADSJ, exposed by ZombieBuddy) to the PVADS_* functions used everywhere.
+-- Bind the Java side (table GWADSJ, exposed by ZombieBuddy) to the GWADS_* functions used everywhere.
 -- On a dedicated server or without ZombieBuddy the table is absent and these stay nil (ADS disabled).
-function PVADS.bindJava()
-    if PVADS_available then return true end
+function GWADS.bindJava()
+    if GWADS_available then return true end
     -- ZEDGROUND: the Java side now ships in a jar that also loads on dedicated servers, where Viewpoint and the
-    -- sights code do not exist. Never bind there (as before: no PVADSJ on a server, ADS disabled).
+    -- sights code do not exist. Never bind there (as before: no GWADSJ on a server, ADS disabled).
     if isServer() then return false end
-    if not PVADSJ then return false end
-    local J = PVADSJ
-    PVADS_version = function() return J.version() end
-    PVADS_available = function() return J.available() end
-    PVADS_firstPerson = function() return J.firstPerson() end
-    PVADS_canAds = function() return J.canAds() end
-    PVADS_setWant = function(b) J.setWant(b) end
-    PVADS_setDeveloper = function(b) J.setDeveloper(b) end
-    PVADS_setSwayFactor = function(v) J.setSwayFactor(v) end
-    PVADS_setOpticShape = function(m, h, l, w) J.setOpticShape(m, h, l, w) end
-    PVADS_clearProfile = function() J.clearProfile() end
-    PVADS_setProfile = function(t) J.setProfile(t) end
-    PVADS_setSettings = function(t) J.setSettings(t) end
-    PVADS_getState = function(t) return J.getState(t) end
-    PVADS_setPipReticle = function(r, g, m, cr, cg, cb, br, d) J.setPipReticle(r, g, m, cr, cg, cb, br, d) end
-    PVADS_probe = function() return J.probe() end
-    PVADS_presenceTick = J.presenceTick and function() J.presenceTick() end or nil
-    PVADS_getPresence = J.getPresence and function(t) return J.getPresence(t) end or nil
-    PVADS_setScopeMag = J.setScopeMag and function(m, instant) J.setScopeMag(m, instant and true or false) end or nil
-    PVADS_setZero = J.setZero and function(m) J.setZero(m) end or nil
-    PVADS_setClickAim = J.setClickAim and function(b) J.setClickAim(b and true or false) end or nil
-    PVADS_setAimAllowed = J.setAimAllowed and function(b, why) J.setAimAllowed(b and true or false, why and tostring(why) or "") end or nil
-    PVADS_aimLocked = J.aimLocked and function() return J.aimLocked() == true end or nil
-    PVADS_clearAimLock = J.clearAimLock and function() J.clearAimLock() end or nil
-    PVADS_setSuspended = J.setSuspended and function(b) J.setSuspended(b and true or false) end or nil
-    PVADS_viewOn = J.viewOn and function() return J.viewOn() == true end or nil
-    PVADS_optionsReady = J.optionsReady and function() return J.optionsReady() == true end or nil
-    PVADS_getOptions = J.getOptions and function(t) return J.getOptions(t) end or nil
-    PVADS_optionsSignature = J.optionsSignature and function() return J.optionsSignature() end or nil
+    if not GWADSJ then return false end
+    local J = GWADSJ
+    GWADS_version = function() return J.version() end
+    GWADS_available = function() return J.available() end
+    GWADS_firstPerson = function() return J.firstPerson() end
+    GWADS_canAds = function() return J.canAds() end
+    GWADS_setWant = function(b) J.setWant(b) end
+    GWADS_setDeveloper = function(b) J.setDeveloper(b) end
+    GWADS_setSwayFactor = function(v) J.setSwayFactor(v) end
+    GWADS_setOpticShape = function(m, h, l, w) J.setOpticShape(m, h, l, w) end
+    GWADS_clearProfile = function() J.clearProfile() end
+    GWADS_setProfile = function(t) J.setProfile(t) end
+    GWADS_setSettings = function(t) J.setSettings(t) end
+    GWADS_getState = function(t) return J.getState(t) end
+    GWADS_setPipReticle = function(r, g, m, cr, cg, cb, br, d) J.setPipReticle(r, g, m, cr, cg, cb, br, d) end
+    GWADS_probe = function() return J.probe() end
+    GWADS_presenceTick = J.presenceTick and function() J.presenceTick() end or nil
+    GWADS_getPresence = J.getPresence and function(t) return J.getPresence(t) end or nil
+    GWADS_setScopeMag = J.setScopeMag and function(m, instant) J.setScopeMag(m, instant and true or false) end or nil
+    GWADS_setZero = J.setZero and function(m) J.setZero(m) end or nil
+    GWADS_setClickAim = J.setClickAim and function(b) J.setClickAim(b and true or false) end or nil
+    GWADS_setAimAllowed = J.setAimAllowed and function(b, why) J.setAimAllowed(b and true or false, why and tostring(why) or "") end or nil
+    GWADS_aimLocked = J.aimLocked and function() return J.aimLocked() == true end or nil
+    GWADS_clearAimLock = J.clearAimLock and function() J.clearAimLock() end or nil
+    GWADS_setSuspended = J.setSuspended and function(b) J.setSuspended(b and true or false) end or nil
+    GWADS_viewOn = J.viewOn and function() return J.viewOn() == true end or nil
+    GWADS_optionsReady = J.optionsReady and function() return J.optionsReady() == true end or nil
+    GWADS_getOptions = J.getOptions and function(t) return J.getOptions(t) end or nil
+    GWADS_optionsSignature = J.optionsSignature and function() return J.optionsSignature() end or nil
     -- 1.8.0 optic profiles (calibration keyed to the optic model + mount)
-    PVADS_setOpticModelProfile = J.setOpticModelProfile and function(k, t) J.setOpticModelProfile(k, t) end or nil
-    PVADS_opticKey = J.opticKey and function() return J.opticKey() or "" end or nil
-    PVADS_opticLabel = J.opticLabel and function() return J.opticLabel() or "" end or nil
-    PVADS_opticSource = J.opticSource and function() return J.opticSource() or "" end or nil
-    PVADS_effective = J.effective and function(f) return J.effective(f) end or nil
-    PVADS_userOpticSet = J.userOpticSet and function(f, v) return J.userOpticSet(f, v) == true end or nil
-    PVADS_userOpticClear = J.userOpticClear and function() return J.userOpticClear() == true end or nil
-    PVADS_userOpticUndo = J.userOpticUndo and function() return J.userOpticUndo() or "" end or nil
-    PVADS_userOpticSave = J.userOpticSave and function() return J.userOpticSave() == true end or nil
-    PVADS_userOpticDirty = J.userOpticDirty and function() return J.userOpticDirty() == true end or nil
-    PVADS_userOpticFields = J.userOpticFields and function(t) return J.userOpticFields(t) end or nil
-    PVADS_opticProfileFile = J.opticProfileFile and function() return J.opticProfileFile() or "?" end or nil
+    GWADS_setOpticModelProfile = J.setOpticModelProfile and function(k, t) J.setOpticModelProfile(k, t) end or nil
+    GWADS_opticKey = J.opticKey and function() return J.opticKey() or "" end or nil
+    GWADS_opticLabel = J.opticLabel and function() return J.opticLabel() or "" end or nil
+    GWADS_opticSource = J.opticSource and function() return J.opticSource() or "" end or nil
+    GWADS_effective = J.effective and function(f) return J.effective(f) end or nil
+    GWADS_userOpticSet = J.userOpticSet and function(f, v) return J.userOpticSet(f, v) == true end or nil
+    GWADS_userOpticClear = J.userOpticClear and function() return J.userOpticClear() == true end or nil
+    GWADS_userOpticUndo = J.userOpticUndo and function() return J.userOpticUndo() or "" end or nil
+    GWADS_userOpticSave = J.userOpticSave and function() return J.userOpticSave() == true end or nil
+    GWADS_userOpticDirty = J.userOpticDirty and function() return J.userOpticDirty() == true end or nil
+    GWADS_userOpticFields = J.userOpticFields and function(t) return J.userOpticFields(t) end or nil
+    GWADS_opticProfileFile = J.opticProfileFile and function() return J.opticProfileFile() or "?" end or nil
     -- 1.9.0 weapon rest and bipods
-    PVADS_setBipod = J.setBipod and function(b) J.setBipod(b and true or false) end or nil
-    PVADS_getRest = J.getRest and function(t) return J.getRest(t) end or nil
+    GWADS_setBipod = J.setBipod and function(b) J.setBipod(b and true or false) end or nil
+    GWADS_getRest = J.getRest and function(t) return J.getRest(t) end or nil
     -- 1.8.7 steady aim
-    PVADS_setSteady = J.setSteady and function(b) J.setSteady(b and true or false) end or nil
-    PVADS_getSteady = J.getSteady and function(t) return J.getSteady(t) end or nil
-    -- 1.8.4 aim pitch sync (PVADS_AimSync.lua)
-    PVADS_viewPitchDeg = J.viewPitchDeg and function() return J.viewPitchDeg() or 0 end or nil
-    PVADS_setRemoteAim = J.setRemoteAim and function(id, p, a) J.setRemoteAim(id, p, a and true or false) end or nil
+    GWADS_setSteady = J.setSteady and function(b) J.setSteady(b and true or false) end or nil
+    GWADS_getSteady = J.getSteady and function(t) return J.getSteady(t) end or nil
+    -- 1.8.4 aim pitch sync (GWADS_AimSync.lua)
+    GWADS_viewPitchDeg = J.viewPitchDeg and function() return J.viewPitchDeg() or 0 end or nil
+    GWADS_setRemoteAim = J.setRemoteAim and function(id, p, a) J.setRemoteAim(id, p, a and true or false) end or nil
     return true
 end
-PVADS.bindJava()
-PVADS.Families = PVADS.Families or {}
-PVADS.Weapons = PVADS.Weapons or {}
-PVADS.Optics = PVADS.Optics or {}
-PVADS.OpticKinds = PVADS.OpticKinds or {}
-PVADS.WeaponOptic = PVADS.WeaponOptic or {}
-PVADS.Adapters = PVADS.Adapters or {}
-PVADS.User = PVADS.User or {}
-PVADS.Generated = PVADS.Generated or { weapons = {}, optics = {} }
-PVADS.Registry = PVADS.Registry or { duplicates = {}, owners = {} }
+GWADS.bindJava()
+GWADS.Families = GWADS.Families or {}
+GWADS.Weapons = GWADS.Weapons or {}
+GWADS.Optics = GWADS.Optics or {}
+GWADS.OpticKinds = GWADS.OpticKinds or {}
+GWADS.WeaponOptic = GWADS.WeaponOptic or {}
+GWADS.Adapters = GWADS.Adapters or {}
+GWADS.User = GWADS.User or {}
+GWADS.Generated = GWADS.Generated or { weapons = {}, optics = {} }
+GWADS.Registry = GWADS.Registry or { duplicates = {}, owners = {} }
 
 local function copyInto(dst, src)
     if type(src) ~= "table" then return dst end
@@ -103,23 +101,23 @@ local function copyInto(dst, src)
     end
     return dst
 end
-PVADS.copyInto = copyInto
+GWADS.copyInto = copyInto
 
 local function note(kind, key)
-    local reg = PVADS.Registry
+    local reg = GWADS.Registry
     local id = kind .. ":" .. tostring(key)
     if reg.owners[id] then table.insert(reg.duplicates, id) end
     reg.owners[id] = true
 end
 
-function PVADS.log(msg) print("[ProjectViewpoint] " .. tostring(msg)) end
-function PVADS.dev(msg) if PVADS.developer then print("[ProjectViewpoint][dev] " .. tostring(msg)) end end
+function GWADS.log(msg) print("[GunWorks][ADS] " .. tostring(msg)) end
+function GWADS.dev(msg) if GWADS.developer then print("[GunWorks][ADS][dev] " .. tostring(msg)) end end
 
 -- ---------------------------------------------------------------------------------------------- public API
 --- Family defaults. Fields: adsTime, relief, fovMul, swayMul, recoilMul, kickMul, ironHeight, zero (m).
-function PVADS.RegisterWeaponFamily(name, def)
+function GWADS.RegisterWeaponFamily(name, def)
     note("family", name)
-    PVADS.Families[name] = copyInto(PVADS.Families[name] or {}, def)
+    GWADS.Families[name] = copyInto(GWADS.Families[name] or {}, def)
 end
 
 --- Per-weapon profile. Any family field plus:
@@ -129,9 +127,9 @@ end
 ---   weaponLength (m, rear of stock/grip to muzzle), muzzleOffset (m added past the muzzle, e.g. a bayonet),
 ---   collisionRadius (m, half the barrel's width for the probe), compressedPoseScale (0.3..1.8, how far it gives way)
 ---   1.6.0: zeroLevels={25,50,100} (iron sight zeroing ranges, metres; {} = fixed irons)
-function PVADS.RegisterWeaponProfile(fullType, def)
+function GWADS.RegisterWeaponProfile(fullType, def)
     note("weapon", fullType)
-    PVADS.Weapons[fullType] = copyInto(PVADS.Weapons[fullType] or {}, def)
+    GWADS.Weapons[fullType] = copyInto(GWADS.Weapons[fullType] or {}, def)
 end
 
 --- Optic item profile. Fields: kind ("iron"|"reflex"|"scope"), mag, reticle, height, window,
@@ -140,10 +138,10 @@ end
 ---   relief, fovMul, lensScale, windowScale, color={r,g,b}, zero (m; omit to keep the weapon's iron zero)
 ---   picture-in-picture calibration for every gun the optic sits on (1.7.5): pipX, pipY, pipZ, pipScale, pipZoom, pipRetX, pipRetY, pipDepth, pipCorner (1.7.9: red dot / holo window corner, 0 square .. 1 round)
 ---   1.6.0: zoomLevels={2,4,8} (variable scope: magnifications the wheel steps through, top = mag),
----          zeroLevels={25,50,100,200} (ranges the zeroing keys step through, metres; used with True Ballistics)
-function PVADS.RegisterOpticProfile(fullType, def)
+---          zeroLevels={25,50,100,200} (ranges the zeroing keys step through, metres; used with GunWorks)
+function GWADS.RegisterOpticProfile(fullType, def)
     note("optic", fullType)
-    PVADS.Optics[fullType] = copyInto(PVADS.Optics[fullType] or {}, def)
+    GWADS.Optics[fullType] = copyInto(GWADS.Optics[fullType] or {}, def)
 end
 
 --- 1.8.0: optic MODEL profile, keyed by the optic's model script name + the mount attachment it sits on
@@ -152,29 +150,29 @@ end
 --- calibration (calibrator) wins over it. Fields: adjX, adjY, adjZ, adjPitch, adjYaw, adjRoll, relief, fovMul,
 --- opticHeight, lensScale, windowScale, pipX, pipY, pipZ, pipScale, pipZoom, pipRetX, pipRetY, pipDepth, pipCorner,
 --- pipAspect, reticleRoll (deg), rear = {x,y,z} and front = {x,y,z} (the sight line in the optic's own model space).
-PVADS.OpticModelProfiles = PVADS.OpticModelProfiles or {}
-PVADS.opticModelDirty = true
-function PVADS.RegisterOpticModelProfile(key, def)
+GWADS.OpticModelProfiles = GWADS.OpticModelProfiles or {}
+GWADS.opticModelDirty = true
+function GWADS.RegisterOpticModelProfile(key, def)
     note("opticmodel", key)
-    PVADS.OpticModelProfiles[string.lower(tostring(key))] = copyInto(PVADS.OpticModelProfiles[string.lower(tostring(key))] or {}, def)
-    PVADS.opticModelDirty = true
+    GWADS.OpticModelProfiles[string.lower(tostring(key))] = copyInto(GWADS.OpticModelProfiles[string.lower(tostring(key))] or {}, def)
+    GWADS.opticModelDirty = true
 end
 --- Hands the optic model profiles to the Java side (again after new ones were registered).
-function PVADS.pushOpticModelProfiles()
-    if not PVADS.opticModelDirty or not PVADS_setOpticModelProfile then return end
-    PVADS.opticModelDirty = false
-    for k, def in pairs(PVADS.OpticModelProfiles) do PVADS_setOpticModelProfile(k, def) end
+function GWADS.pushOpticModelProfiles()
+    if not GWADS.opticModelDirty or not GWADS_setOpticModelProfile then return end
+    GWADS.opticModelDirty = false
+    for k, def in pairs(GWADS.OpticModelProfiles) do GWADS_setOpticModelProfile(k, def) end
 end
 
 --- 1.8.0: the fields that belong to the optic (the same list as the Java side's OpticProfiles.FIELDS).
-PVADS.OPTIC_FIELDS = {}
+GWADS.OPTIC_FIELDS = {}
 for _, k in ipairs({ "adjX", "adjY", "adjZ", "adjPitch", "adjYaw", "adjRoll", "relief", "fovMul", "opticHeight", "lensScale", "windowScale",
     "pipX", "pipY", "pipZ", "pipScale", "pipZoom", "pipRetX", "pipRetY", "pipDepth", "pipCorner", "pipAspect", "reticleRoll",
-    "rearX", "rearY", "rearZ", "frontX", "frontY", "frontZ" }) do PVADS.OPTIC_FIELDS[k] = true end
+    "rearX", "rearY", "rearZ", "frontX", "frontY", "frontZ" }) do GWADS.OPTIC_FIELDS[k] = true end
 
 --- Defaults for a whole optic kind ("iron", "reflex", "scope").
-function PVADS.RegisterOpticKind(kind, def)
-    PVADS.OpticKinds[kind] = copyInto(PVADS.OpticKinds[kind] or {}, def)
+function GWADS.RegisterOpticKind(kind, def)
+    GWADS.OpticKinds[kind] = copyInto(GWADS.OpticKinds[kind] or {}, def)
 end
 
 --- Override for one weapon wearing one optic (e.g. a scope that sits unusually high on one rifle).
@@ -183,31 +181,31 @@ end
 --- 1.7.17: iron sight values for one model of a weapon (one item id drawn with different models by different packs,
 --- e.g. vanilla ids reused by Vanilla Firearms Expansion). def = { adjX, adjY, adjZ, adjPitch, adjYaw }.
 --- Chosen on the Java side by the weapon's model mesh; a calibration for the weapon's irons wins.
-PVADS.IronVariants = PVADS.IronVariants or {}
-function PVADS.RegisterIronVariant(weaponType, mesh, def)
+GWADS.IronVariants = GWADS.IronVariants or {}
+function GWADS.RegisterIronVariant(weaponType, mesh, def)
     note("ironvariant", weaponType .. "|" .. tostring(mesh))
-    PVADS.IronVariants[weaponType] = PVADS.IronVariants[weaponType] or {}
+    GWADS.IronVariants[weaponType] = GWADS.IronVariants[weaponType] or {}
     local e = copyInto({}, def); e.mesh = mesh
-    table.insert(PVADS.IronVariants[weaponType], e)
+    table.insert(GWADS.IronVariants[weaponType], e)
 end
 
-function PVADS.RegisterWeaponOpticOverride(weaponType, opticType, def)
+function GWADS.RegisterWeaponOpticOverride(weaponType, opticType, def)
     note("weaponoptic", weaponType .. "|" .. opticType)
-    PVADS.WeaponOptic[weaponType] = PVADS.WeaponOptic[weaponType] or {}
-    PVADS.WeaponOptic[weaponType][opticType] = copyInto(PVADS.WeaponOptic[weaponType][opticType] or {}, def)
+    GWADS.WeaponOptic[weaponType] = GWADS.WeaponOptic[weaponType] or {}
+    GWADS.WeaponOptic[weaponType][opticType] = copyInto(GWADS.WeaponOptic[weaponType][opticType] or {}, def)
 end
 
 --- Adapter: function(weaponItem, profile, opticItemOrNil) that may edit the resolved profile in place.
-function PVADS.RegisterADSAdapter(name, fn)
+function GWADS.RegisterADSAdapter(name, fn)
     note("adapter", name)
-    PVADS.Adapters[name] = fn
+    GWADS.Adapters[name] = fn
 end
 
 -- ---------------------------------------------------------------------------------------------- resolution
 local OPTIC_PART_TYPES = { Scope = true, Sight = true, Optic = true, L_Scope = true }   -- L_Scope: GaelGunStore side mounts
 
 --- Returns the optic WeaponPart on the weapon (or nil) and its full type.
-function PVADS.findOptic(weapon)
+function GWADS.findOptic(weapon)
     if not weapon or not weapon.getAllWeaponParts then return nil end
     local parts = weapon:getAllWeaponParts()
     if not parts then return nil end
@@ -216,7 +214,7 @@ function PVADS.findOptic(weapon)
         local part = parts:get(i)
         if part then
             local ft = part:getFullType()
-            local known = PVADS.Optics[ft] or PVADS.Generated.optics[ft]
+            local known = GWADS.Optics[ft] or GWADS.Generated.optics[ft]
             if known then return part, ft end
             if OPTIC_PART_TYPES[part:getPartType() or ""] then best = part end
         end
@@ -264,19 +262,19 @@ local function ironGeometry(p, gen, man, fam)
     end
 end
 
---- Builds the flat profile table handed to Java (PVADS_setProfile).
-function PVADS.ResolveProfile(weapon)
+--- Builds the flat profile table handed to Java (GWADS_setProfile).
+function GWADS.ResolveProfile(weapon)
     local id = weapon:getFullType()
-    local gen = PVADS.Generated.weapons[id]
+    local gen = GWADS.Generated.weapons[id]
     -- 1.7.7: a measured profile belongs to one model. GaelGunStore reuses the VFE packs' ids (Base.AK47 ...) with
     -- its own models, so with it active a profile measured on another model is not used for this gun.
-    if gen and gen.model and PVADS.GaelGunStore and PVADS.GaelGunStore.active and weapon.getStaticModel then
+    if gen and gen.model and GWADS.GaelGunStore and GWADS.GaelGunStore.active and weapon.getStaticModel then
         local sm = weapon:getStaticModel()
         if sm and sm ~= "" and string.lower(sm) ~= string.lower(gen.model) then gen = nil end
     end
-    local man = PVADS.Weapons[id]
+    local man = GWADS.Weapons[id]
     local famName = (man and man.family) or (gen and gen.family) or guessFamily(weapon)
-    local fam = PVADS.Families[famName] or PVADS.Families.carbine or {}
+    local fam = GWADS.Families[famName] or GWADS.Families.carbine or {}
 
     local p = { weaponId = id, family = famName, mode = "iron", mag = 1, reticle = "none" }
     for _, k in ipairs({ "adsTime", "relief", "fovMul", "swayMul", "recoilMul", "kickMul", "zero", "climb", "side", "recover", "gunKick", "gunBack", "hipCone", "bead", "weaponLength", "muzzleOffset", "collisionRadius", "compressedPoseScale" }) do p[k] = fam[k] end
@@ -302,12 +300,12 @@ function PVADS.ResolveProfile(weapon)
     p.recoilMul = (p.recoilMul or 1) * math.min(1.4, math.max(0.75, 0.8 + dmg * 0.12))   -- visible gun kick only
 
     -- optic
-    local part, opticId = PVADS.findOptic(weapon)
+    local part, opticId = GWADS.findOptic(weapon)
     p.opticId = opticId
     if part then
-        local og = PVADS.Generated.optics[opticId] or {}
-        local kind = (PVADS.Optics[opticId] and PVADS.Optics[opticId].kind) or og.kind or "reflex"
-        local od = copyInto(copyInto({}, PVADS.OpticKinds[kind]), PVADS.Optics[opticId])
+        local og = GWADS.Generated.optics[opticId] or {}
+        local kind = (GWADS.Optics[opticId] and GWADS.Optics[opticId].kind) or og.kind or "reflex"
+        local od = copyInto(copyInto({}, GWADS.OpticKinds[kind]), GWADS.Optics[opticId])
         local model = gen and gen.opticModels and gen.opticModels[string.match(opticId, "[^%.]+$")]
         p.opticModel = model
         local shape = og.shapes and model and og.shapes[model]
@@ -338,7 +336,7 @@ function PVADS.ResolveProfile(weapon)
         end
         p.color = od.color
         if kind == "scope" then p.swayMul = p.swayMul * (od.swayMul or 1) end
-        local wo = PVADS.WeaponOptic[id] and PVADS.WeaponOptic[id][opticId]
+        local wo = GWADS.WeaponOptic[id] and GWADS.WeaponOptic[id][opticId]
         if wo then copyInto(p, wo) end
         -- 1.7.12: a weapon + optic override that sets PiP values keeps the per-mesh glass variants' own values out
         if wo and (wo.pipScale ~= nil or wo.pipX ~= nil or wo.pipY ~= nil or wo.pipCorner ~= nil or wo.pipAspect ~= nil) then p.pipLocked = true end
@@ -346,27 +344,27 @@ function PVADS.ResolveProfile(weapon)
         p.noIrons = true
     end
     if not part then   -- iron sights: calibration registered for this weapon's irons only (optic key "")
-        local wi = PVADS.WeaponOptic[id] and PVADS.WeaponOptic[id][""]
+        local wi = GWADS.WeaponOptic[id] and GWADS.WeaponOptic[id][""]
         if wi then copyInto(p, wi) end
-        if PVADS.IronVariants[id] then
-            p.ironVariants = PVADS.IronVariants[id]
+        if GWADS.IronVariants[id] then
+            p.ironVariants = GWADS.IronVariants[id]
             if wi and (wi.adjX or wi.adjY or wi.adjZ or wi.adjPitch or wi.adjYaw) then p.ironLocked = true end
         end
     end
 
-    for name, fn in pairs(PVADS.Adapters) do
+    for name, fn in pairs(GWADS.Adapters) do
         local ok, err = pcall(fn, weapon, p, part)
-        if not ok then PVADS.log("adapter '" .. tostring(name) .. "' failed: " .. tostring(err)) end
+        if not ok then GWADS.log("adapter '" .. tostring(name) .. "' failed: " .. tostring(err)) end
     end
 
     -- the player's own calibration wins
-    local u = PVADS.User[id .. "|" .. tostring(opticId or "")]
+    local u = GWADS.User[id .. "|" .. tostring(opticId or "")]
     if u and part then
         -- 1.8.0: with an optic, the optic's own values are the optic's: an old per-weapon calibration of them goes to
         -- the Java side separately (it is moved to the optic's calibration there, see OpticProfiles); the rest as before
         local uw, other = nil, {}
         for k, v in pairs(u) do
-            if PVADS.OPTIC_FIELDS[k] then uw = uw or {}; uw[k] = v else other[k] = v end
+            if GWADS.OPTIC_FIELDS[k] then uw = uw or {}; uw[k] = v else other[k] = v end
         end
         copyInto(p, other)
         p.userWeapon = uw
@@ -379,9 +377,9 @@ function PVADS.ResolveProfile(weapon)
 end
 
 --- Key used by the calibrator / user file for the current weapon+optic.
-function PVADS.userKey(weapon)
-    local _, opticId = PVADS.findOptic(weapon)
+function GWADS.userKey(weapon)
+    local _, opticId = GWADS.findOptic(weapon)
     return weapon:getFullType() .. "|" .. tostring(opticId or "")
 end
 
-return PVADS
+return GWADS

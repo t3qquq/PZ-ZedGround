@@ -108,7 +108,7 @@ public final class ViewpointBridge {
     /**
      * Viewpoint 0.1.6 lifts the drawn world by its terrain relief (viewpoint.far.Relief.current(), a
      * FarRelief$Lift; scene(x, y) = metres added at that spot, 0 at the camera). The game itself is flat, so
-     * anything True Ballistics draws at a game position must be lifted the same way. Main thread only.
+     * anything GunWorks draws at a game position must be lifted the same way. Main thread only.
      */
     public static double lift(double x, double y) {
         if (!available) return 0;

@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Controller"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Controller"
 
 --[[
 Mod detection at game start (client):
@@ -14,7 +12,7 @@ Mod list read with getActivatedMods() / getModInfoByID() as client/ISUI/ISPauseM
 ]]
 
 local D = {}
-PVADS.Detect = D
+GWADS.Detect = D
 
 D.PACKS = {
     VFExpansion1 = "Vanilla Firearms Expansion",
@@ -51,12 +49,12 @@ local function report()
     local names = {}
     for name in pairs(packs) do table.insert(names, name) end
     table.sort(names)
-    PVADS.log("weapon packs detected: " .. (#names > 0 and table.concat(names, ", ") or "none (vanilla guns)"))
+    GWADS.log("weapon packs detected: " .. (#names > 0 and table.concat(names, ", ") or "none (vanilla guns)"))
     D.conflicts = conflicts
     if #conflicts > 0 then
         local msg = "Another aiming mod is enabled: " .. table.concat(conflicts, ", ")
-            .. ". It moves the arms and gun after Project Viewpoint ADS, so the sights will not line up. Disable one of them."
-        PVADS.log("WARNING: " .. msg)
+            .. ". It moves the arms and gun after GunWorks ADS, so the sights will not line up. Disable one of them."
+        GWADS.log("WARNING: " .. msg)
         D.warnPending = msg
     end
 end
@@ -69,7 +67,7 @@ local function tick()
     local msg = D.warnPending
     D.warnPending = nil
     if HaloTextHelper and HaloTextHelper.addText then
-        pcall(HaloTextHelper.addText, pl, "Project Viewpoint ADS: another aiming mod is enabled (see console). Sights may not line up.")
+        pcall(HaloTextHelper.addText, pl, "GunWorks ADS: another aiming mod is enabled (see console). Sights may not line up.")
     end
     Events.OnPlayerUpdate.Remove(tick)
 end

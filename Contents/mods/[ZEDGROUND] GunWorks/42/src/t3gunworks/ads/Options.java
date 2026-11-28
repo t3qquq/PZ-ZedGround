@@ -14,8 +14,8 @@ import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
 
 public final class Options {
-    static final String TAB = "Recoil & ADS";
-    static final String PREFIX = "pvads.";
+    static final String TAB = "GunWorks";
+    static final String PREFIX = "gwads.";
     // ZEDGROUND: options that change where shots land are server sandbox options (Gunplay.enforce), not listed here.
     private static final int NUM = 0;
     private static final int TOGGLE = 1;
@@ -80,8 +80,7 @@ public final class Options {
 
             declareAll();
             ready = true;
-            carryOver();
-            Log.info("options: " + ALL.size() + " settings on the 'Recoil & ADS' page of Viewpoint's settings window");
+            Log.info("options: " + ALL.size() + " settings on the 'GunWorks' page of Viewpoint's settings window");
         } catch (Throwable var10) {
             ready = false;
             Log.warn("options: Viewpoint's settings window not available (" + var10 + "); using Settings > Mods instead");
@@ -95,11 +94,11 @@ public final class Options {
     }
 
     private static String sec(String var0) {
-        return "Recoil & ADS/" + var0;
+        return "GunWorks/" + var0;
     }
 
     private static void num(String var0, String var1, String var2, float var3, float var4, float var5, float var6, String var7) throws Exception {
-        Object var8 = mNumber.invoke(null, "pvads." + var0, var1, sec(var2), var3, var4, var5, var6);
+        Object var8 = mNumber.invoke(null, "gwads." + var0, var1, sec(var2), var3, var4, var5, var6);
         if (var7 != null) {
             mDescribe.invoke(var8, var7);
         }
@@ -108,7 +107,7 @@ public final class Options {
     }
 
     private static void tog(String var0, String var1, String var2, boolean var3, String var4) throws Exception {
-        Object var5 = mToggle.invoke(null, "pvads." + var0, var1, sec(var2), var3);
+        Object var5 = mToggle.invoke(null, "gwads." + var0, var1, sec(var2), var3);
         if (var4 != null) {
             mDescribe.invoke(var5, var4);
         }
@@ -117,7 +116,7 @@ public final class Options {
     }
 
     private static void cho(String var0, String var1, String var2, String[] var3, String[] var4, int var5, String var6) throws Exception {
-        Object var7 = mChoice.invoke(null, "pvads." + var0, var1, sec(var2), var3, var5 - 1);
+        Object var7 = mChoice.invoke(null, "gwads." + var0, var1, sec(var2), var3, var5 - 1);
         if (var4 != null) {
             mShownAs.invoke(var7, var4);
         }
@@ -131,7 +130,7 @@ public final class Options {
 
     private static void key(String var0, String var1, int var2, boolean var3, String var4) throws Exception {
         String var5 = var2 <= 0 ? "NONE" : (String)mKeyName.invoke(null, var2);
-        Object var6 = mDeclare.invoke(null, "pvads." + var0, var1, "Keys/Recoil & ADS", var3 ? kindHold : kindPress, false, var5, var4 != null ? var4 : "");
+        Object var6 = mDeclare.invoke(null, "gwads." + var0, var1, "Keys/GunWorks", var3 ? kindHold : kindPress, false, var5, var4 != null ? var4 : "");
         ALL.add(new Options.Entry(var0, 3, var6));
     }
 
@@ -273,63 +272,6 @@ public final class Options {
             false,
             "Shows the weapon's measured length, its rear, pivot and muzzle, the probe hit, the obstruction amount and the pose on screen, and logs state changes."
         );
-    }
-
-    private static void carryOver() {
-        try {
-            File var0 = new File(String.valueOf(LuaManager.getLuaCacheDir()), "ModOptions.ini");
-            if (!var0.isFile()) {
-                return;
-            }
-
-            String var1 = new String(Files.readAllBytes(var0.toPath()), StandardCharsets.UTF_8);
-            Matcher var2 = Pattern.compile("(tickbox|slider|combobox|keybind)\\|ProjectViewpointADS\\|([A-Za-z0-9_]+)\\|(true|false|-?[0-9]+(?:\\.[0-9]+)?)")
-                .matcher(var1);
-            LinkedHashMap var3 = new LinkedHashMap();
-
-            while (var2.find()) {
-                var3.put(var2.group(2), var2.group(3));
-            }
-
-            if (var3.isEmpty()) {
-                return;
-            }
-
-            Method var4 = VP.cls("viewpoint.platform.LiveSettings").getDeclaredMethod("carryOver", String.class, String.class);
-            var4.setAccessible(true);
-            Class var5 = VP.cls("viewpoint.platform.LiveSettings$Choice");
-            Field var6 = var5.getDeclaredField("options");
-            var6.setAccessible(true);
-            int var7 = 0;
-
-            for (Options.Entry var9 : ALL) {
-                String var10 = (String)var3.get(var9.id);
-                if (var10 != null) {
-                    String var11;
-                    if (var9.type == 2) {
-                        String[] var12 = (String[])var6.get(var9.setting);
-                        int var13 = (int)Math.round(Double.parseDouble(var10)) - 1;
-                        if (var13 < 0 || var13 >= var12.length) {
-                            continue;
-                        }
-
-                        var11 = var12[var13];
-                    } else if (var9.type == 3) {
-                        int var15 = (int)Math.round(Double.parseDouble(var10));
-                        var11 = var15 <= 0 ? "" : (String)mKeyName.invoke(null, var15);
-                    } else {
-                        var11 = var10;
-                    }
-
-                    var4.invoke(null, "pvads." + var9.id, var11);
-                    var7++;
-                }
-            }
-
-            Log.info("options: " + var7 + " values carried over from the old Settings > Mods page (" + var0 + ")");
-        } catch (Throwable var14) {
-            Log.warn("options: old Settings > Mods values not carried over (" + var14 + ")");
-        }
     }
 
     static void fill(KahluaTable var0) {

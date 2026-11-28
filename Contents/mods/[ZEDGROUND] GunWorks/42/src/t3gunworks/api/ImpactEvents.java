@@ -9,7 +9,7 @@ import zombie.inventory.types.HandWeapon;
 /**
  * Confirmed-impact event contract for add-ons (wound, gore and armour mods). Added in 1.3.0.
  *
- * True Ballistics stays the only system that flies rounds and resolves hits. This class only reports
+ * GunWorks stays the only system that flies rounds and resolves hits. This class only reports
  * what the projectile system already knows at the moment a round damages a character; listeners must
  * not fire rounds, roll hits, change damage or touch penetration.
  *
@@ -20,7 +20,7 @@ import zombie.inventory.types.HandWeapon;
  *       body and passes the PvP / MaxHitCount checks. Phase {@link #PHASE_APPLIED}: vanilla's
  *       {@code target.Hit(...)} has already run, {@link Impact#damageApplied} and {@link Impact#killed}
  *       are set.</li>
- *   <li><b>NPC rounds</b> ({@code ZGB_npcFire}) - on the authoritative side (single player or the
+ *   <li><b>NPC rounds</b> ({@code GW_npcFire}) - on the authoritative side (single player or the
  *       dedicated server) when the round touches a body, before the NPC mod's Lua applies its damage.
  *       Phase {@link #PHASE_REPORTED}: damageApplied is NaN.</li>
  * </ul>
@@ -124,9 +124,9 @@ public final class ImpactEvents {
     public static Impact current() { return current; }
 
     /**
-     * Asks True Ballistics to also write the exact BodyPartType of zombie hits into the multiplayer hit
+     * Asks GunWorks to also write the exact BodyPartType of zombie hits into the multiplayer hit
      * packet (the spare bits of Hit.hitHead that player hits use; 42.21: WeaponHit.hitPart). It is only
-     * done while the server has confirmed it runs True Ballistics' Java part, because only then does
+     * done while the server has confirmed it runs GunWorks' Java part, because only then does
      * the server read vanilla's head/legs flag through the masking patch. Call it on clients and the
      * server alike; it changes nothing else.
      */
@@ -137,7 +137,7 @@ public final class ImpactEvents {
     /** BodyPartType stored in a received zombie.network.fields.hit.Hit, or -1. */
     public static int decodeBodyPartType(Object weaponHit) { return t3gunworks.combat.TargetedWound.decode(weaponHit); }
 
-    // ------------------------------------------------------------------------- internal (True Ballistics)
+    // ------------------------------------------------------------------------- internal (GunWorks)
 
     /** Starts an impact; returns the reused object to fill. Game thread. */
     public static Impact begin() {

@@ -1,6 +1,6 @@
 -- [ZEDGROUND] GunWorks - server glue: answers the client handshake. "java" is only true when the
--- Port of Viewpoint True Ballistics 1.4.6 (by Matthew) to Project Zomboid 42.22.
--- server itself loaded the True Ballistics jar through ZombieBuddy (the widened anti-cheat range and the
+-- Based on code by Matthew (used with permission), ported to Project Zomboid 42.22.
+-- server itself loaded the GunWorks jar through ZombieBuddy (the widened anti-cheat range and the
 -- line-of-fire validation live there).
 
 require "GunWorks/GunWorks_Core"
@@ -45,7 +45,7 @@ local function onClientCommand(module, command, player, args)
     if command ~= "hello" then return end
     local java = GunWorksJ ~= nil
     local version = ""
-    if java then version = ZGB_serverInfo() or "" end
+    if java then version = GW_serverInfo() or "" end
     sendServerCommand(player, "GunWorks", "hello", { java = java, version = version })
 end
 

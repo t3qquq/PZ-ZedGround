@@ -67,7 +67,7 @@ public final class ProjectileCollision {
     private final org.joml.Matrix3f rot = new org.joml.Matrix3f();
     private static boolean vehicleBoxFailed;
 
-    // statistics for ZGB_stats()
+    // statistics for GW_stats()
     public long charactersTested, volumesBuilt, rewound;
 
     /**

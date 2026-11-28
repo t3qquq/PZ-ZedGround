@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Options"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Options"
 
 --[[
 1.6.0 variable zoom and zeroing (client only, nothing goes over the network).
@@ -11,8 +9,8 @@ look through them. An 8x goes 2x / 4x / 8x. The Java side eases the view between
 stays the same size (second focal plane), and mouse sensitivity follows the zoom as it already did.
 
 Zeroing (DayZ style): the zeroing keys step the sight's zero range up and down while you hold a firearm. The zero is
-published through the Sight API (pvads.Sight.ray, out[6]); Viewpoint True Ballistics raises the bore by the angle that
-puts the round back on the sight line at that range. Without True Ballistics there is no bullet drop, so zeroing is
+published through the Sight API (gwads.Sight.ray, out[6]); GunWorks raises the bore by the angle that
+puts the round back on the sight line at that range. Without GunWorks there is no bullet drop, so zeroing is
 off (and its keys do nothing).
 
 Levels come from the optic / weapon profile (zoomLevels / zeroLevels) or from the defaults below. The step picked is
@@ -20,7 +18,7 @@ remembered per weapon + optic for the session.
 ]]
 
 local S = { zooms = nil, zeros = nil, zi = nil, ri = nil, key = nil, mem = {}, hudAt = -1e9 }
-PVADS.Scope = S
+GWADS.Scope = S
 
 S.HUD_MS = 2500
 
@@ -42,10 +40,10 @@ end
 
 local function round1(x) return math.floor(x * 10 + 0.5) / 10 end
 
---- True Ballistics is running (its Java part is loaded): only then does a zero change where bullets go.
+--- GunWorks is running (its Java part is loaded): only then does a zero change where bullets go.
 function S.ballistics()
-    if not VTB_available then return false end
-    local ok, v = pcall(VTB_available)
+    if not GW_available then return false end
+    local ok, v = pcall(GW_available)
     return ok and v == true
 end
 
@@ -59,7 +57,7 @@ function S.zoomLevelsFor(p)
         if #l >= 2 then return l end
         if #l == 1 then return nil end
     end
-    if not PVADS.Settings.variableZoom then return nil end
+    if not GWADS.Settings.variableZoom then return nil end
     if mag >= 5.5 then return { math.max(1.5, round1(mag / 4)), round1(mag / 2), mag } end
     if mag >= 3.5 then return { round1(mag / 2), mag } end
     return nil
@@ -105,8 +103,8 @@ local function nearestIndex(list, v)
 end
 
 local function push(instant)
-    if PVADS_setScopeMag then PVADS_setScopeMag(S.zooms and S.zooms[S.zi] or 0, instant) end
-    if PVADS_setZero then PVADS_setZero(S.zeros and S.zeros[S.ri] or 0) end
+    if GWADS_setScopeMag then GWADS_setScopeMag(S.zooms and S.zooms[S.zi] or 0, instant) end
+    if GWADS_setZero then GWADS_setZero(S.zeros and S.zeros[S.ri] or 0) end
 end
 
 --- New / re-resolved profile (Controller.refresh): pick the remembered or default steps and push them instantly.
@@ -129,14 +127,14 @@ end
 local probe = {}
 --- Looking through a magnified scope right now (lens up).
 local function scopeUp()
-    if not PVADS_getState or not PVADS.Controller.ready then return false end
-    PVADS_getState(probe)
+    if not GWADS_getState or not GWADS.Controller.ready then return false end
+    GWADS_getState(probe)
     return probe.lensUp == true
 end
 
 local function holdingGun()
     local pl = getSpecificPlayer(0)
-    return pl and not pl:isDead() and PVADS.Controller.weapon(pl) ~= nil and PVADS.Controller.profile ~= nil
+    return pl and not pl:isDead() and GWADS.Controller.weapon(pl) ~= nil and GWADS.Controller.profile ~= nil
 end
 
 function S.zoom(dir)
@@ -146,7 +144,7 @@ function S.zoom(dir)
     if i == S.zi then return true end
     S.zi = i
     remember()
-    if PVADS_setScopeMag then PVADS_setScopeMag(S.zooms[i], false) end
+    if GWADS_setScopeMag then GWADS_setScopeMag(S.zooms[i], false) end
     return true
 end
 
@@ -157,13 +155,13 @@ function S.zero(dir)
     if i == S.ri then return true end
     S.ri = i
     remember()
-    if PVADS_setZero then PVADS_setZero(S.zeros[i]) end
+    if GWADS_setZero then GWADS_setZero(S.zeros[i]) end
     return true
 end
 
 --- What the readout shows: { zoom = "4x" or nil, zero = "100 m" or nil, alpha = 0..1 } or nil when hidden.
 function S.hud()
-    if not PVADS.Settings.scopeHud then return nil end
+    if not GWADS.Settings.scopeHud then return nil end
     local age = getTimestampMs() - S.hudAt
     if age < 0 or age > S.HUD_MS then return nil end
     if not S.zooms and not S.zeros then return nil end
@@ -178,9 +176,9 @@ function S.hud()
 end
 
 local function onKey(key)
-    if not key or key == 0 or not PVADS.Controller.ready then return end
-    local s = PVADS.Settings
-    if PVADS.refreshKeys then PVADS.refreshKeys() end
+    if not key or key == 0 or not GWADS.Controller.ready then return end
+    local s = GWADS.Settings
+    if GWADS.refreshKeys then GWADS.refreshKeys() end
     if key == s.zeroUpKey then S.zero(1)
     elseif key == s.zeroDownKey then S.zero(-1)
     elseif key == s.zoomInKey then S.zoom(1)
@@ -191,7 +189,7 @@ end
 -- Viewpoint's loot menu takes the wheel first while it shows (it clears the wheel, so this then sees 0).
 local function onWheel(wheel)
     wheel = tonumber(wheel) or 0
-    if wheel == 0 or not PVADS.Settings.wheelZoom then return end
+    if wheel == 0 or not GWADS.Settings.wheelZoom then return end
     S.zoom(wheel > 0 and 1 or -1)
 end
 

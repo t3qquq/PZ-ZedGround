@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Options"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Options"
 
 --[[
 1.9.0 bipods. Every gun pack deploys its bipod its own way; this file only decides WHEN and asks the pack to do it,
@@ -22,8 +20,8 @@ Movement keeps you prone only through actions it knows (attachitem is one), so a
 you up in the middle of putting the bipod down.
 ]]
 
-PVADS.Bipod = PVADS.Bipod or {}
-local B = PVADS.Bipod
+GWADS.Bipod = GWADS.Bipod or {}
+local B = GWADS.Bipod
 
 local ANIM = "AttachItem"
 local COOLDOWN_MS = 1500
@@ -133,7 +131,7 @@ function B.toggle(pl, w, want)
     else
         return false
     end
-    PVADS.log("bipod: " .. (deployed and "folding" or "deploying") .. " (" .. kind .. ")")
+    GWADS.log("bipod: " .. (deployed and "folding" or "deploying") .. " (" .. kind .. ")")
     return true
 end
 
@@ -142,17 +140,17 @@ local rest = {}
 B.lastMs, B.movingSince, B.restSince = 0, nil, nil
 
 function B.update(pl, w)
-    local s = PVADS.Settings
+    local s = GWADS.Settings
     local kind, deployed, can = B.inspect(w)
-    if PVADS_setBipod then
+    if GWADS_setBipod then
         local d = kind ~= nil and deployed or false
-        if d ~= B.lastSent then B.lastSent = d; PVADS_setBipod(d) end
+        if d ~= B.lastSent then B.lastSent = d; GWADS_setBipod(d) end
     end
     B.kind, B.deployed = kind, deployed
-    if not kind or not can or not s.rest or not s.bipodAuto or not PVADS_getRest then return end
+    if not kind or not can or not s.rest or not s.bipodAuto or not GWADS_getRest then return end
     local now = getTimestampMs()
     if now - B.lastMs < COOLDOWN_MS or busy(pl) then return end
-    PVADS_getRest(rest)
+    GWADS_getRest(rest)
     if not deployed then
         -- prone (Advanced Movement), or the gun resting on something with the sights up
         local onRest = rest.surface == true and rest.sightsUp == true
@@ -170,7 +168,7 @@ function B.update(pl, w)
 end
 
 local function onKey(key)
-    local s = PVADS.Settings
+    local s = GWADS.Settings
     if not s or (s.bipodKey or 0) == 0 or key ~= s.bipodKey then return end
     local pl = getSpecificPlayer(0)
     if not pl or pl:isDead() then return end
@@ -181,14 +179,14 @@ local function onKey(key)
 end
 
 local function onPlayerUpdate(pl)
-    if pl ~= getSpecificPlayer(0) or not PVADS.Controller or not PVADS.Controller.ready then return end
+    if pl ~= getSpecificPlayer(0) or not GWADS.Controller or not GWADS.Controller.ready then return end
     local w = pl:getPrimaryHandItem()
     if not (w and instanceof(w, "HandWeapon")) then
-        if B.lastSent then B.lastSent = false; if PVADS_setBipod then PVADS_setBipod(false) end end
+        if B.lastSent then B.lastSent = false; if GWADS_setBipod then GWADS_setBipod(false) end end
         return
     end
     local ok, err = pcall(B.update, pl, w)
-    if not ok and not B.errLogged then B.errLogged = true; PVADS.log("bipod: " .. tostring(err)) end
+    if not ok and not B.errLogged then B.errLogged = true; GWADS.log("bipod: " .. tostring(err)) end
 end
 
 Events.OnPlayerUpdate.Add(onPlayerUpdate)

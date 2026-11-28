@@ -15,7 +15,7 @@ import zombie.inventory.types.HandWeapon;
 
 /**
  * Small Java API for other Viewpoint firearm mods (ADS/scope mods, weapon packs, suppressor or armour
- * mods). Lua mods use the same functions through ZGB_* globals (see media/lua/shared/GunWorks/GunWorks_Core.lua).
+ * mods). Lua mods use the same functions through GW_* globals (see media/lua/shared/GunWorks/GunWorks_Core.lua).
  *
  * Gameplay-affecting registrations must be made identically on server and clients (shared Lua or a
  * jar loaded on both) - the server uses the same profiles to validate hit distances.

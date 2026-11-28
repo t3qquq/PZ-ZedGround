@@ -55,7 +55,7 @@ public final class AimProvider {
             ViewpointBridge.direction(yaw, ViewpointBridge.pitch(), sway[0], sway[1], out.forward);
             if (!ViewpointBridge.camera(out.camera)) out.camera.set(x, y, u0 + eyeHeight);
             out.thirdPerson = ViewpointBridge.thirdPerson();
-            // Project Viewpoint ADS: with the sights up, aim along the real sight line (where the dot /
+            // GunWorks ADS: with the sights up, aim along the real sight line (where the dot /
             // reticle is drawn, including recoil kick and inertia) and use that sight's zero.
             if (!out.thirdPerson && AdsSightBridge.ray(sight)) {
                 out.camera.set(sight[0], sight[1], sight[2]);

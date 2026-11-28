@@ -13,7 +13,7 @@ import me.zed_0xff.zombie_buddy.Patch;
  *   zombie.CombatManager.calculateHitInfoList(IsoGameCharacter)
  *       - vanilla's instant target selection; its result is discarded for ballistic shots
  *   (zombie.CombatManager.fireWeapon is deliberately NOT patched: it only draws vanilla's isometric
- *    tracer, and other mods - e.g. Project Viewpoint ADS - hook it for recoil.)
+ *    tracer, and other mods - e.g. GunWorks ADS - hook it for recoil.)
  *   zombie.CombatManager.CheckObjectHit(IsoGameCharacter, HandWeapon)      (private)
  *       - vanilla's "door/window/tree right in front" hit; skipped for ballistic shots
  *   zombie.network.packets.INetworkPacket.send(...)      (static, three overloads; 42.22)

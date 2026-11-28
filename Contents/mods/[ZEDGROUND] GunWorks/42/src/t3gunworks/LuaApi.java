@@ -21,34 +21,34 @@ import zombie.inventory.types.HandWeapon;
 /**
  * Lua API. ZombieBuddy exposes this class to Lua as the table GunWorksJ (@LuaClass), which works
  * whatever the load order. The @LuaMethod(global) names are only registered when the jar loads before
- * Lua's exposeAll - which is not the case for mods enabled for a server or a save - so the ZGB_* globals
+ * Lua's exposeAll - which is not the case for mods enabled for a server or a save - so the GW_* globals
  * are defined in media/lua/shared/GunWorks/GunWorks_Core.lua as thin wrappers around GunWorksJ.
  * Values cross as Kahlua types (Double, Boolean, String, KahluaTable) and are converted defensively.
  */
 @Exposer.LuaClass(name = "GunWorksJ")
 public final class LuaApi {
 
-    @LuaMethod(name = "ZGB_version", global = true)
+    @LuaMethod(name = "GW_version", global = true)
     public static String version() { return BallisticsAPI.VERSION; }
 
     /** True when the Java side is loaded in this process (client or server). */
-    @LuaMethod(name = "ZGB_available", global = true)
+    @LuaMethod(name = "GW_available", global = true)
     public static Boolean available() { return Boolean.TRUE; }
 
-    @LuaMethod(name = "ZGB_registerWeaponProfile", global = true)
+    @LuaMethod(name = "GW_registerWeaponProfile", global = true)
     public static void registerWeaponProfile(Object fullType, Object table) {
-        if (fullType == null || !(table instanceof KahluaTable t)) { Log.warn("ZGB_registerWeaponProfile(type, table) expected"); return; }
+        if (fullType == null || !(table instanceof KahluaTable t)) { Log.warn("GW_registerWeaponProfile(type, table) expected"); return; }
         BallisticsAPI.registerWeaponProfile(fullType.toString(), toMap(t));
     }
 
-    @LuaMethod(name = "ZGB_registerAmmoProfile", global = true)
+    @LuaMethod(name = "GW_registerAmmoProfile", global = true)
     public static void registerAmmoProfile(Object ammo, Object table) {
-        if (ammo == null || !(table instanceof KahluaTable t)) { Log.warn("ZGB_registerAmmoProfile(ammo, table) expected"); return; }
+        if (ammo == null || !(table instanceof KahluaTable t)) { Log.warn("GW_registerAmmoProfile(ammo, table) expected"); return; }
         BallisticsAPI.registerAmmoProfile(ammo.toString(), toMap(t));
     }
 
     /** Text description of the resolved profile of the weapon in the local player's hands. */
-    @LuaMethod(name = "ZGB_describeHeldWeapon", global = true)
+    @LuaMethod(name = "GW_describeHeldWeapon", global = true)
     public static String describeHeldWeapon() {
         IsoPlayer p = IsoPlayer.players[0];
         if (p == null) return "no player";
@@ -59,19 +59,19 @@ public final class LuaApi {
             BallisticsNetwork.vanillaRangeOnly())) + "m";
     }
 
-    @LuaMethod(name = "ZGB_setZero", global = true)
+    @LuaMethod(name = "GW_setZero", global = true)
     public static void setZero(Object meters) {
         BallisticsAPI.setCurrentZero(meters instanceof Number n ? n.doubleValue() : -1);
     }
 
-    @LuaMethod(name = "ZGB_getZero", global = true)
+    @LuaMethod(name = "GW_getZero", global = true)
     public static Double getZero() { return BallisticsAPI.getCurrentZero(); }
 
     /**
-     * ZGB_debug("trajectories"|"impacts"|"network"|"verbose", true/false) - saved to settings.ini.
-     * ZGB_debug("hitboxes", true/false) - live hit capsules of nearby characters, this session only.
+     * GW_debug("trajectories"|"impacts"|"network"|"verbose", true/false) - saved to settings.ini.
+     * GW_debug("hitboxes", true/false) - live hit capsules of nearby characters, this session only.
      */
-    @LuaMethod(name = "ZGB_debug", global = true)
+    @LuaMethod(name = "GW_debug", global = true)
     public static String debug(Object what, Object on) {
         boolean b = Boolean.TRUE.equals(on);
         String w = what == null ? "" : what.toString().toLowerCase();
@@ -97,14 +97,14 @@ public final class LuaApi {
     }
 
     /** Every n-th round is a visible tracer (0 = off). Saved to settings.ini. */
-    @LuaMethod(name = "ZGB_tracers", global = true)
+    @LuaMethod(name = "GW_tracers", global = true)
     public static void tracers(Object every) {
         BallisticsConfig.tracerEvery = every instanceof Number n ? Math.max(0, Math.min(100, n.intValue())) : 0;
         BallisticsConfig.saveLocal();
     }
 
     /** Spawns n inert test rounds from the player's gun (no damage, no network) - performance testing only. */
-    @LuaMethod(name = "ZGB_stress", global = true)
+    @LuaMethod(name = "GW_stress", global = true)
     public static String stress(Object count) {
         IsoPlayer p = IsoPlayer.players[0];
         if (p == null) return "no player";
@@ -113,20 +113,20 @@ public final class LuaApi {
         int n = count instanceof Number num ? Math.max(1, Math.min(2000, num.intValue())) : 100;
         BallisticsManager.INSTANCE.resetStats();
         int spawned = BallisticsManager.INSTANCE.stress(p, w, n);
-        return "spawned " + spawned + " test rounds; check ZGB_stats() over the next seconds";
+        return "spawned " + spawned + " test rounds; check GW_stats() over the next seconds";
     }
 
     /**
      * Rounds this client fired whose results have not been sent to the server yet. The server only
-     * consumes ammo when those packets arrive, so ZGB_Client.lua refuses to fire past the magazine while
+     * consumes ammo when those packets arrive, so GunWorks_Client.lua refuses to fire past the magazine while
      * rounds are pending (otherwise the server's "not enough ammo" anti-cheat could trigger).
      */
-    @LuaMethod(name = "ZGB_pendingRounds", global = true)
+    @LuaMethod(name = "GW_pendingRounds", global = true)
     public static Double pendingRounds() {
         return (double) BallisticsManager.INSTANCE.net.pendingRealShots();
     }
 
-    @LuaMethod(name = "ZGB_stats", global = true)
+    @LuaMethod(name = "GW_stats", global = true)
     public static String stats() {
         String s = BallisticsManager.INSTANCE.stats();
         if (zombie.network.GameServer.server) s += " | server checked=" + ServerValidator.checked + " rejected=" + ServerValidator.rejected;
@@ -134,9 +134,9 @@ public final class LuaApi {
         return s;
     }
 
-    @LuaMethod(name = "ZGB_status", global = true)
+    @LuaMethod(name = "GW_status", global = true)
     public static String status() {
-        String s = "True Ballistics " + BallisticsAPI.VERSION + (Hooks.disabled ? " DISABLED (" + Hooks.disabledReason + ")" : "")
+        String s = "GunWorks " + BallisticsAPI.VERSION + (Hooks.disabled ? " DISABLED (" + Hooks.disabledReason + ")" : "")
             + " | hooks " + (Hooks.patchesLive ? "live" : "NOT RUNNING (patches not applied?)")
             + " | viewpoint bridge " + (ViewpointBridge.available ? "ok" : "unavailable")
             + " | server " + (BallisticsNetwork.serverConfirmed ? "confirmed " + BallisticsNetwork.serverVersion : "not confirmed")
@@ -147,18 +147,18 @@ public final class LuaApi {
         return s;
     }
 
-    /** Client: the server answered the handshake (called from ZGB_Client.lua). */
-    @LuaMethod(name = "ZGB_setServerConfirmed", global = true)
+    /** Client: the server answered the handshake (called from GunWorks_Client.lua). */
+    @LuaMethod(name = "GW_setServerConfirmed", global = true)
     public static void setServerConfirmed(Object confirmed, Object serverVersion) {
         BallisticsNetwork.serverConfirmed = Boolean.TRUE.equals(confirmed);
         BallisticsNetwork.serverVersion = serverVersion == null ? "" : serverVersion.toString();
         Log.info(BallisticsNetwork.serverConfirmed
-            ? "server runs True Ballistics " + BallisticsNetwork.serverVersion + " - full ballistic range enabled"
-            : "server does not run the True Ballistics Java component - hits limited to vanilla weapon range");
+            ? "server runs GunWorks " + BallisticsNetwork.serverVersion + " - full ballistic range enabled"
+            : "server does not run the GunWorks Java component - hits limited to vanilla weapon range");
     }
 
-    /** Server: answers the handshake (called from ZGB_Server.lua). */
-    @LuaMethod(name = "ZGB_serverInfo", global = true)
+    /** Server: answers the handshake (called from GunWorks_Server.lua). */
+    @LuaMethod(name = "GW_serverInfo", global = true)
     public static String serverInfo() { return BallisticsAPI.VERSION; }
 
     // ------------------------------------------------------------------ NPC mods (see t3gunworks.npc.NpcBallistics)
@@ -169,43 +169,43 @@ public final class LuaApi {
      * range; maxDistance caps the round (m). Returns the launch data (id, origin, directions, physics) for
      * client tracers, or nil.
      */
-    @LuaMethod(name = "ZGB_npcFire", global = true)
+    @LuaMethod(name = "GW_npcFire", global = true)
     public static KahluaTable npcFire(Object shooter, Object target, Object aimX, Object aimY, Object aimZ, Object weapon,
                                       Object hitChance, Object maxDistance, Object authoritative, Object tracer) {
         try {
             return t3gunworks.npc.NpcBallistics.INSTANCE.fire(shooter, target, d(aimX, 0), d(aimY, 0), d(aimZ, 0), weapon,
                 d(hitChance, 0.5), d(maxDistance, 0), !Boolean.FALSE.equals(authoritative), Boolean.TRUE.equals(tracer));
         } catch (RuntimeException e) {
-            Log.errorOnce("ZGB_npcFire", e);
+            Log.errorOnce("GW_npcFire", e);
             return null;
         }
     }
 
     /** Advances NPC rounds; returns the impacts of authoritative rounds since the last call (or nil). */
-    @LuaMethod(name = "ZGB_npcTick", global = true)
+    @LuaMethod(name = "GW_npcTick", global = true)
     public static KahluaTable npcTick() {
         try {
             return t3gunworks.npc.NpcBallistics.INSTANCE.tick();
         } catch (RuntimeException e) {
-            Log.errorOnce("ZGB_npcTick", e);
+            Log.errorOnce("GW_npcTick", e);
             return null;
         }
     }
 
-    /** Client: replays a server NPC launch (the table ZGB_npcFire returned) as visual tracer rounds. */
-    @LuaMethod(name = "ZGB_npcVisual", global = true)
+    /** Client: replays a server NPC launch (the table GW_npcFire returned) as visual tracer rounds. */
+    @LuaMethod(name = "GW_npcVisual", global = true)
     public static void npcVisual(Object launch) {
         try {
             if (launch instanceof KahluaTable t) t3gunworks.npc.NpcBallistics.INSTANCE.visual(t);
         } catch (RuntimeException e) {
-            Log.errorOnce("ZGB_npcVisual", e);
+            Log.errorOnce("GW_npcVisual", e);
         }
     }
 
     // ------------------------------------------------------------------ bullet holes / impact debris relay
 
-    /** Client: this player's world impacts since the last call, flattened for ZGB_Client.lua to send; or nil. */
-    @LuaMethod(name = "ZGB_takeImpacts", global = true)
+    /** Client: this player's world impacts since the last call, flattened for GunWorks_Client.lua to send; or nil. */
+    @LuaMethod(name = "GW_takeImpacts", global = true)
     public static KahluaTable takeImpacts() {
         try {
             double[] d = t3gunworks.effects.ImpactEffects.INSTANCE.takeForNetwork();
@@ -214,13 +214,13 @@ public final class LuaApi {
             for (int i = 0; i < d.length; i++) t.rawset((double) (i + 1), d[i]);
             return t;
         } catch (RuntimeException e) {
-            Log.errorOnce("ZGB_takeImpacts", e);
+            Log.errorOnce("GW_takeImpacts", e);
             return null;
         }
     }
 
-    /** Client: another player's impacts relayed by the server (the table ZGB_takeImpacts produced there). */
-    @LuaMethod(name = "ZGB_remoteImpacts", global = true)
+    /** Client: another player's impacts relayed by the server (the table GW_takeImpacts produced there). */
+    @LuaMethod(name = "GW_remoteImpacts", global = true)
     public static void remoteImpacts(Object table) {
         try {
             if (!(table instanceof KahluaTable t)) return;
@@ -230,15 +230,15 @@ public final class LuaApi {
             while (n < max && t.rawget((double) (n + 1)) instanceof Number v) d[n++] = v.doubleValue();
             t3gunworks.effects.ImpactEffects.INSTANCE.remote(d, n / 13);
         } catch (RuntimeException e) {
-            Log.errorOnce("ZGB_remoteImpacts", e);
+            Log.errorOnce("GW_remoteImpacts", e);
         }
     }
 
     /**
-     * ZGB_effects() shows the settings; ZGB_effects("on"|"off"), ZGB_effects("holes", n), ZGB_effects("minutes", m),
-     * ZGB_effects("debris", 0..3), ZGB_effects("clear"). Saved to settings.ini.
+     * GW_effects() shows the settings; GW_effects("on"|"off"), GW_effects("holes", n), GW_effects("minutes", m),
+     * GW_effects("debris", 0..3), GW_effects("clear"). Saved to settings.ini.
      */
-    @LuaMethod(name = "ZGB_effects", global = true)
+    @LuaMethod(name = "GW_effects", global = true)
     public static String effects(Object what, Object value) {
         String w = what == null ? "" : what.toString().trim().toLowerCase(java.util.Locale.ROOT);
         switch (w) {
@@ -260,7 +260,7 @@ public final class LuaApi {
     }
 
     /** Clears live rounds and per-session state (called on game start). */
-    @LuaMethod(name = "ZGB_onGameStart", global = true)
+    @LuaMethod(name = "GW_onGameStart", global = true)
     public static void onGameStart() {
         BallisticsManager.INSTANCE.reset();
         t3gunworks.npc.NpcBallistics.INSTANCE.reset();

@@ -13,16 +13,16 @@ import me.zed_0xff.zombie_buddy.Patch;
  *         character is whichever of arguments 1 and 2 is the local player.
  *   viewpoint.gunplay.Gunplay.active(IsoGameCharacter, HandWeapon)                    (0.1.6)
  *       - Viewpoint's "Gunplay Rework" decides here whether it drives the aim (crosshair sway, aim ring, its
- *         own instant hit test). Forced false for firearms True Ballistics simulates.
+ *         own instant hit test). Forced false for firearms GunWorks simulates.
  *   viewpoint.gunplay.Gunplay.snapshot()                                               (0.1.6)
  *       - main thread, once per frame right after CrosshairAim.snapshot; the crosshair's target colour is
- *         set from True Ballistics' aim ray here (t3gunworks.aiming.CrosshairOverride)
+ *         set from GunWorks' aim ray here (t3gunworks.aiming.CrosshairOverride)
  *   viewpoint.gunplay.Gunplay.reticle(IsoReticle)                                      (0.1.6)
- *       - sizes the aim ring; it shows True Ballistics' dispersion instead
+ *       - sizes the aim ring; it shows GunWorks' dispersion instead
  *   viewpoint.gunplay.Shot.begin(IsoGameCharacter, HandWeapon, double)                (0.1.6)
  *       - Viewpoint's Gunplay Rework resolving a shot instantly (hit list, window smashing). Skipped for shots
- *         True Ballistics simulates, so the projectile alone decides what is hit; Viewpoint's crosshair and
- *         aim ring keep working and its own shot resolution still runs whenever True Ballistics does not.
+ *         GunWorks simulates, so the projectile alone decides what is hit; Viewpoint's crosshair and
+ *         aim ring keep working and its own shot resolution still runs whenever GunWorks does not.
  *   viewpoint.render.WorldRenderer.drawWeather(SceneData, float, float, float)
  *       - render thread, inside Viewpoint's 3D pass; debug lines and tracer rounds are drawn here
  */

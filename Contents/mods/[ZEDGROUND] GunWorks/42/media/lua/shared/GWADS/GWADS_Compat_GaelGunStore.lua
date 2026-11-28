@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Weapons"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Weapons"
 
 --[[
 GaelGunStore 1.6 - Firearms pack (Workshop 3616176188, mod id GaelGunStore_B42) compatibility.
@@ -21,14 +19,14 @@ lua/shared/GGS_AimingSystem.lua):
   (long-range = 8x, ACOG class = 4x).
 - Its own scope overlay (client/UI/GGS_ScopeCrosshair.lua: full-screen lens border, black mask, peripheral
   vision, and a mouse-cursor warp before each shot to line the round up with its reticle) is made for the
-  top-down view. While Viewpoint draws the view it is kept off (PVADS_Compat_GaelGunStore client part).
+  top-down view. While Viewpoint draws the view it is kept off (GWADS_Compat_GaelGunStore client part).
 
 Everything here only applies while GaelGunStore is active: its ids (Base.AK47, Base.AA12, ...) are the same as
 the Vanilla Firearms Expansion packs' ones, whose measured profiles must stay untouched without it.
 ]]
 
-PVADS.GaelGunStore = PVADS.GaelGunStore or { active = false }
-local G = PVADS.GaelGunStore
+GWADS.GaelGunStore = GWADS.GaelGunStore or { active = false }
+local G = GWADS.GaelGunStore
 
 --- GaelGunStore loaded: its shared aiming module defines the global GGS_AimingSystem (lua/shared/GGS_AimingSystem.lua).
 function G.detect()
@@ -40,25 +38,25 @@ end
 local function fam(family, ids, extra)
     for _, id in ipairs(ids) do
         local ft = "Base." .. id
-        if not (PVADS.Weapons[ft] and PVADS.Weapons[ft].family) then    -- hand-set vanilla data wins
+        if not (GWADS.Weapons[ft] and GWADS.Weapons[ft].family) then    -- hand-set vanilla data wins
             local def = { family = family }
             if extra then for k, v in pairs(extra) do def[k] = v end end
-            PVADS.RegisterWeaponProfile(ft, def)
+            GWADS.RegisterWeaponProfile(ft, def)
         end
     end
 end
 
 local function reflex(ids, reticle)
     for _, id in ipairs(ids) do
-        if not PVADS.Optics["Base." .. id] then
-            PVADS.RegisterOpticProfile("Base." .. id, { kind = "scope", mag = 1.3, reticle = reticle or "dot", lensScale = 0.95, swayMul = 0.87, zero = 50 })
+        if not GWADS.Optics["Base." .. id] then
+            GWADS.RegisterOpticProfile("Base." .. id, { kind = "scope", mag = 1.3, reticle = reticle or "dot", lensScale = 0.95, swayMul = 0.87, zero = 50 })
         end
     end
 end
 
 local function scope(id, mag, reticle, zero)
-    if PVADS.Optics["Base." .. id] then return end                    -- vanilla x2 / x4 / x8 keep their profiles
-    PVADS.RegisterOpticProfile("Base." .. id, { kind = "scope", mag = mag, reticle = reticle, zero = zero or (mag >= 8 and 150 or 100) })
+    if GWADS.Optics["Base." .. id] then return end                    -- vanilla x2 / x4 / x8 keep their profiles
+    GWADS.RegisterOpticProfile("Base." .. id, { kind = "scope", mag = mag, reticle = reticle, zero = zero or (mag >= 8 and 150 or 100) })
 end
 
 function G.register()
@@ -146,7 +144,7 @@ function G.register()
     scope("Accupoint", 8, "duplex")                    -- long-range class
     scope("IRNV", 8, "duplex")                         -- long-range class
     scope("ATN_Thor", 4, "crossdot")                   -- ACOG class
-    PVADS.log("GaelGunStore: weapon and optic profiles registered")
+    GWADS.log("GaelGunStore: weapon and optic profiles registered")
 end
 
 -- at load when GaelGunStore's Lua came first, otherwise once everything is loaded (before any profile is resolved)

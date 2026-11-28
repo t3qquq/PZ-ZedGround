@@ -19,11 +19,11 @@ import zombie.inventory.types.HandWeapon;
 import zombie.network.GameServer;
 
 /**
- * True Ballistics takes over Viewpoint 0.1.6's "Gunplay Rework" for the firearms it simulates.
+ * GunWorks takes over Viewpoint 0.1.6's "Gunplay Rework" for the firearms it simulates.
  *
  * Viewpoint's gunplay makes the crosshair wander inside an aim ring sized from the game's hit chance, turns
  * the dot red from its own instant hit test, and resolves the shot instantly. None of that matches a
- * simulated round, so while True Ballistics owns the aim:
+ * simulated round, so while GunWorks owns the aim:
  *
  *   viewpoint.gunplay.Gunplay.active(...)  -> false   (no sway, no instant shot, the dot stays on the screen
  *                                                       centre, which is exactly where TB's aim ray goes)
@@ -93,7 +93,7 @@ public final class CrosshairOverride {
     }
 
     /**
-     * Whether True Ballistics simulates this character's shots with this weapon right now (aiming frames
+     * Whether GunWorks simulates this character's shots with this weapon right now (aiming frames
      * included, so unlike BallisticsManager.wouldSimulate an empty magazine does not hand the aim back).
      */
     public static boolean ownsAim(Object owner, Object weapon) {
@@ -117,7 +117,7 @@ public final class CrosshairOverride {
         HandWeapon w = (HandWeapon) item;
         if (!announced) {
             announced = true;
-            Log.info("Viewpoint Gunplay Rework overridden for simulated firearms: crosshair, aim ring and target colour come from True Ballistics.");
+            Log.info("Viewpoint Gunplay Rework overridden for simulated firearms: crosshair, aim ring and target colour come from GunWorks.");
         }
         BallisticProfile prof = WeaponBallisticsResolver.resolve(w);
         boolean ads = false;
@@ -169,7 +169,7 @@ public final class CrosshairOverride {
     }
 
     /**
-     * viewpoint.gunplay.Gunplay.reticle exit: while True Ballistics owns the aim, the aim ring shows its
+     * viewpoint.gunplay.Gunplay.reticle exit: while GunWorks owns the aim, the aim ring shows its
      * dispersion (or stays hidden when Viewpoint's "Show the aim ring" is off).
      *
      * @return the value Gunplay.reticle should return (true = skip the vanilla reticle)

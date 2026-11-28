@@ -323,7 +323,7 @@ public final class BallisticsManager {
     private final V3 debugA = new V3(), debugB = new V3();
 
     /**
-     * ZGB_debug("hitboxes", true): the hit capsules of characters within 30 m, redrawn every tick (magenta,
+     * GW_debug("hitboxes", true): the hit capsules of characters within 30 m, redrawn every tick (magenta,
      * head red), so they can be compared with the drawn models. Each capsule is its axis plus four lines
      * along its surface.
      */
@@ -694,7 +694,7 @@ public final class BallisticsManager {
         lastTickNanos = 0;
     }
 
-    /** Inert test rounds for ZGB_stress(). Returns how many were spawned. */
+    /** Inert test rounds for GW_stress(). Returns how many were spawned. */
     public int stress(IsoPlayer p, HandWeapon w, int n) {
         int before = active.size();
         for (int i = 0; i < n && active.size() < MAX_ACTIVE; i++) {

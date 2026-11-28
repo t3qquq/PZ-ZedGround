@@ -9,7 +9,7 @@ import me.zed_0xff.zombie_buddy.Patch.This;
 import t3gunworks.ads.*;
 
 /**
- * Project Viewpoint: Recoil &amp; ADS 1.9.1 hooks, absorbed into ZEDGROUND GunWorks (code in t3gunworks.ads).
+ * ADS hooks (code in t3gunworks.ads).
  * This jar also loads on dedicated servers, where Viewpoint and the ADS code must never run: every advice on a
  * game class returns before touching t3gunworks.ads when GameServer.server is set (the JVM only loads a
  * class when the instruction using it runs). Advice on viewpoint.* classes never matches on a server.

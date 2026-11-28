@@ -1,5 +1,5 @@
 {
-  "Sandbox_GunWorks": "[ZedGround] Ballistics",
+  "Sandbox_GunWorks": "[ZedGround] GunWorks",
   "Sandbox_GunWorks_Enabled": "Enable ballistics",
   "Sandbox_GunWorks_Enabled_tooltip": "Master switch. Off = vanilla firearm combat.",
   "Sandbox_GunWorks_UseInIsoView": "Use in isometric view",

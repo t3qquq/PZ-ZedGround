@@ -29,7 +29,7 @@ import zombie.iso.IsoGridSquare;
  * Everything here is client-side presentation: it never changes what a round hits or damages. The main
  * thread spawns, simulates and captures per frame (game metric: x, y, up in metres); the render thread draws
  * the captured snapshot inside Viewpoint's 3D view (ImpactDraw). In multiplayer every client sees the holes
- * and debris of other players' rounds (relayed by ZGB_Client.lua / ZGB_Server.lua).
+ * and debris of other players' rounds (relayed by GunWorks_Client.lua / GunWorks_Server.lua).
  */
 public final class ImpactEffects {
     public static final ImpactEffects INSTANCE = new ImpactEffects();

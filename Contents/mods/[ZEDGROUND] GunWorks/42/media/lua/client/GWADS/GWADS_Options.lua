@@ -1,19 +1,17 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Weapons"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Weapons"
 
 --[[
 Client options. Everything here is a personal visual/control preference; nothing is server controlled because
 nothing here changes gameplay for other players.
 
-1.7.4: the options live in Viewpoint's own settings window (Viewpoint 0.1.6, key Delete) on the "Recoil & ADS"
+1.7.4: the options live in Viewpoint's own settings window (Viewpoint 0.1.6, key Delete) on the "GunWorks"
 page (declared by the Java part, see Options.java). Viewpoint saves them.
-1.7.8: the keys are in the game's own Options > Keybinds ("Project Viewpoint ADS" section, PVADS_Keys.lua).
+1.7.8: the keys are in the game's own Options > Keybinds ("GunWorks ADS" section, GWADS_Keys.lua).
 Only if that window is not available (older Viewpoint, Java part not loaded) the old Settings > Mods page is built.
 ]]
 
-PVADS.Settings = {
+GWADS.Settings = {
     mode = 4,               -- 1 aim = ADS, 2 hold key, 3 toggle key, 4 click aim (default since 1.7.0: DayZ, click = sights, hold = hip)
     key = Keyboard.KEY_V,
     speedMul = 1.0, adsSens = 0.85, scopeSens = 1.0,
@@ -27,19 +25,19 @@ PVADS.Settings = {
     rest = true, bipodAuto = true, bipodKey = 0,                       -- 1.9.0 weapon rest and bipods
 }
 
-PVADS.ReticleColors = {
+GWADS.ReticleColors = {
     { r = 1.00, g = 0.12, b = 0.10 },   -- red
     { r = 0.25, g = 1.00, b = 0.30 },   -- green
     { r = 1.00, g = 0.70, b = 0.15 },   -- amber
     { r = 0.05, g = 0.05, b = 0.05 },   -- black (non-illuminated)
 }
 
-local ID = "ProjectViewpointADS"
+local ID = "GunWorksADS"
 local opts
 local inViewpoint = false        -- options are in Viewpoint's settings window
 local vpValues = {}
 
--- option id (as declared) -> PVADS.Settings field
+-- option id (as declared) -> GWADS.Settings field
 local FIELD = { adsControl = "mode", speed = "speedMul", ironDist = "ironDistance", pipScopes = "pip" }
 
 local function val(id, default)
@@ -50,11 +48,11 @@ local function val(id, default)
     return v
 end
 
-function PVADS.applySettings()
-    local s = PVADS.Settings
-    if PVADS.refreshKeys then PVADS.refreshKeys() end         -- 1.7.8: keys are the game's own (Options > Keybinds)
-    if inViewpoint and PVADS_getOptions then
-        vpValues = PVADS_getOptions({}) or vpValues
+function GWADS.applySettings()
+    local s = GWADS.Settings
+    if GWADS.refreshKeys then GWADS.refreshKeys() end         -- 1.7.8: keys are the game's own (Options > Keybinds)
+    if inViewpoint and GWADS_getOptions then
+        vpValues = GWADS_getOptions({}) or vpValues
         for id, v in pairs(vpValues) do
             local f = FIELD[id] or id
             if s[f] ~= nil and type(s[f]) == type(v) then s[f] = v end
@@ -100,9 +98,9 @@ function PVADS.applySettings()
         s.wheelZoom = val("wheelZoom", s.wheelZoom)
         s.scopeHud = val("scopeHud", s.scopeHud)
     end
-    PVADS.developer = s.developer
-    if PVADS_setSettings then
-        PVADS_setSettings({
+    GWADS.developer = s.developer
+    if GWADS_setSettings then
+        GWADS_setSettings({
             enabled = true, hideCrosshair = s.hideCrosshair, adsSharp = s.adsSharp, thirdAds = s.thirdAds, closeClip = s.closeClip, sway = s.sway, cameraRecoil = s.cameraRecoil,
             eyeBox = s.eyeBox, inertia = s.inertia, speedMul = s.speedMul, adsSens = s.adsSens,
             steady = s.steady and true or false, steadyZoom = tonumber(s.steadyZoom) or 1.2,
@@ -119,15 +117,15 @@ function PVADS.applySettings()
             presenceDebug = (s.presenceDebug and s.developer) and true or false,
             presenceOthers = s.presenceOthers and true or false,
         })
-        PVADS_setDeveloper(s.developer and true or false)
-        if PVADS_setClickAim then PVADS_setClickAim(s.mode == 4) end
-        if PVADS._loggedMode ~= s.mode then   -- once per session, and again only if the option changes
-            PVADS._loggedMode = s.mode
+        GWADS_setDeveloper(s.developer and true or false)
+        if GWADS_setClickAim then GWADS_setClickAim(s.mode == 4) end
+        if GWADS._loggedMode ~= s.mode then   -- once per session, and again only if the option changes
+            GWADS._loggedMode = s.mode
             local names = { "aim (right mouse) raises the sights", "hold the ADS key while aiming",
                             "ADS key toggles the sights", "DayZ: click right mouse = sights, hold = hip fire" }
-            PVADS.log("ADS control: " .. tostring(s.mode) .. " = " .. tostring(names[s.mode] or "unknown"))
+            GWADS.log("ADS control: " .. tostring(s.mode) .. " = " .. tostring(names[s.mode] or "unknown"))
         end
-        if PVADS.Controller then PVADS.Controller.aimAllowed = nil end
+        if GWADS.Controller then GWADS.Controller.aimAllowed = nil end
     end
 end
 
@@ -135,9 +133,9 @@ end
 --- Settings > Mods page instead.
 local function useViewpoint()
     if inViewpoint then return true end
-    if PVADS.bindJava and PVADS.bindJava() and PVADS_optionsReady and PVADS_optionsReady() then
+    if GWADS.bindJava and GWADS.bindJava() and GWADS_optionsReady and GWADS_optionsReady() then
         inViewpoint = true
-        PVADS.log("options: in Viewpoint's settings window (Delete) > Recoil & ADS; keys in Options > Keybinds > Project Viewpoint ADS")
+        GWADS.log("options: in Viewpoint's settings window (Delete) > GunWorks; keys in Options > Keybinds > GunWorks ADS")
     end
     return inViewpoint
 end
@@ -146,8 +144,8 @@ local function build(final)
     if useViewpoint() then return end
     if not final then return end
     if not (PZAPI and PZAPI.ModOptions) or opts then return end
-    opts = PZAPI.ModOptions:create(ID, "Project Viewpoint ADS")
-    local s = PVADS.Settings
+    opts = PZAPI.ModOptions:create(ID, "GunWorks ADS")
+    local s = GWADS.Settings
     opts:addTitle("Aim down sights")
     local m = opts:addComboBox("adsControl", "ADS control", "How sights are raised with a firearm. DayZ style: click the aim button (right mouse) to bring the sights up and keep them there, click again to lower them; hold it for ordinary hip aiming. Leave the game's own 'Toggle aim' option off with it.")
     m:addItem("Aim (right mouse) raises the sights", s.mode == 1)
@@ -185,27 +183,27 @@ local function build(final)
     opts:addTitle("Developer")
     opts:addTickBox("developer", "Developer / calibration mode", s.developer, "Enables the calibration window, extra logging and the validator.")
     opts:addTickBox("presenceDebug", "Debug weapon collision (needs developer mode)", s.presenceDebug, "Shows the weapon's measured length, its rear, pivot and muzzle, the probe hit, the obstruction amount and the pose on screen, and logs state changes.")
-    opts.apply = function() PVADS.applySettings() end
+    opts.apply = function() GWADS.applySettings() end
 end
 
 build(false)
 Events.OnGameBoot.Add(function() build(true) end)
 Events.OnGameStart.Add(function()
     if not inViewpoint and PZAPI and PZAPI.ModOptions and PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
-    PVADS.applySettings()
+    GWADS.applySettings()
 end)
 
 -- Viewpoint's window changes values live: re-apply when any of ours changed (checked twice a second)
 local lastSig, tick = nil, 0
 Events.OnTick.Add(function()
-    if not inViewpoint or not PVADS_optionsSignature then return end
+    if not inViewpoint or not GWADS_optionsSignature then return end
     tick = tick + 1
     if tick < 30 then return end
     tick = 0
-    local sig = PVADS_optionsSignature()
+    local sig = GWADS_optionsSignature()
     if sig ~= lastSig then
         local first = lastSig == nil
         lastSig = sig
-        if not first then PVADS.applySettings() end
+        if not first then GWADS.applySettings() end
     end
 end)

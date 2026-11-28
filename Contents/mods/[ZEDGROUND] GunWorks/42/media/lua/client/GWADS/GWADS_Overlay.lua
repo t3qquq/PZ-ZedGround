@@ -1,8 +1,6 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
 require "ISUI/ISUIElement"
-require "PVADS/PVADS_Controller"
+require "GWADS/GWADS_Controller"
 
 --[[
 Optic overlay. Draws only what the 3D view cannot: the collimated reticle inside a reflex window and
@@ -12,7 +10,7 @@ reticle moves with the gun (recoil, inertia) instead of sitting on the screen ce
 Click-through: the element never consumes mouse input.
 ]]
 
-PVADSOverlay = ISUIElement:derive("PVADSOverlay")
+GWADSOverlay = ISUIElement:derive("GWADSOverlay")
 
 local TEX = {}
 -- reticle textures by reticle name (no string building per frame)
@@ -20,12 +18,12 @@ local RET, GLOW = {}, {}
 local function tex(name)
     local t = TEX[name]
     if t == nil then
-        t = getTexture("media/textures/PVADS/" .. name .. ".png") or false
+        t = getTexture("media/textures/GWADS/" .. name .. ".png") or false
         TEX[name] = t
     end
     return t or nil
 end
-PVADS.texture = tex
+GWADS.texture = tex
 local function retTex(name)
     local t = RET[name]
     if t == nil then t = tex("ret_" .. name) or false; RET[name] = t end
@@ -39,39 +37,39 @@ end
 
 local state = {}
 
-function PVADSOverlay:new()
+function GWADSOverlay:new()
     local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
     o.anchorRight = true; o.anchorBottom = true
     return o
 end
 
-function PVADSOverlay:initialise()
+function GWADSOverlay:initialise()
     ISUIElement.initialise(self)
 end
 
-function PVADSOverlay:instantiate()
+function GWADSOverlay:instantiate()
     ISUIElement.instantiate(self)
     self.javaObject:setConsumeMouseEvents(false)
 end
 
-function PVADSOverlay:onMouseDown() return false end
-function PVADSOverlay:onMouseUp() return false end
-function PVADSOverlay:onRightMouseDown() return false end
-function PVADSOverlay:onRightMouseUp() return false end
-function PVADSOverlay:onMouseWheel() return false end
+function GWADSOverlay:onMouseDown() return false end
+function GWADSOverlay:onMouseUp() return false end
+function GWADSOverlay:onRightMouseDown() return false end
+function GWADSOverlay:onRightMouseUp() return false end
+function GWADSOverlay:onMouseWheel() return false end
 
 local function color()
-    local p = PVADS.Controller.profile
+    local p = GWADS.Controller.profile
     if p and p.color then return p.color end
-    return PVADS.ReticleColors[PVADS.Settings.color or 1] or PVADS.ReticleColors[1]
+    return GWADS.ReticleColors[GWADS.Settings.color or 1] or GWADS.ReticleColors[1]
 end
 
-function PVADSOverlay:prerender()
+function GWADSOverlay:prerender()
     local w, h = getCore():getScreenWidth(), getCore():getScreenHeight()
     if self.width ~= w or self.height ~= h then self:setWidth(w); self:setHeight(h) end
 end
 
-function PVADSOverlay:drawScope(p, k)
+function GWADSOverlay:drawScope(p, k)
     local cx, cy, R = state.lensX, state.lensY, state.lensR
     local eb = state.eyeBox or 1
     local r = R * (0.72 + 0.28 * eb)                 -- the visible exit pupil shrinks when misaligned
@@ -92,7 +90,7 @@ function PVADSOverlay:drawScope(p, k)
     local ret = p.reticle and p.reticle ~= "none" and retTex(p.reticle)
     if ret and p.reticle == "dot" then
         -- 1x red dot: a small illuminated dot in the middle of the lens, same size as on a reflex sight
-        local c = color(); local br = PVADS.Settings.brightness or 1
+        local c = color(); local br = GWADS.Settings.brightness or 1
         local size = math.max(7, self.height * 0.0105) * (p.reticleScale or 1)
         self:drawTextureScaled(ret, cx - size / 2, cy - size / 2, size, size, math.min(1, a * br), c.r, c.g, c.b)
         ret = nil
@@ -104,7 +102,7 @@ function PVADSOverlay:drawScope(p, k)
         self:drawTextureScaled(ret, cx - rr, cy - rr, 2 * rr, 2 * rr, b, 0.03, 0.03, 0.03)
         local glow = glowTex(p.reticle)
         if glow then
-            local c = color(); local br = PVADS.Settings.brightness or 1
+            local c = color(); local br = GWADS.Settings.brightness or 1
             self:drawTextureScaled(glow, cx - rr, cy - rr, 2 * rr, 2 * rr, math.min(1, b * br * 0.9), c.r, c.g, c.b)
         end
     end
@@ -117,20 +115,20 @@ end
 
 -- picture-in-picture: the zoomed picture is drawn into the lens by the Java side; only the ring and the
 -- reticle are added here, and nothing outside the lens is blacked out
-function PVADSOverlay:drawPip(p, k)
+function GWADSOverlay:drawPip(p, k)
     -- the lens and its reticle are drawn by the Java pass in the same frame as the world (so they never trail
     -- the eyepiece while turning); this only hands over which reticle and colour to use
-    if not PVADS_setPipReticle then return end
-    local c = color(); local br = PVADS.Settings.brightness or 1
+    if not GWADS_setPipReticle then return end
+    local c = color(); local br = GWADS.Settings.brightness or 1
     local name = p.reticle
-    if not name or name == "none" then PVADS_setPipReticle(nil, nil, 0, 0, 0, 0, 0, 0); return end
+    if not name or name == "none" then GWADS_setPipReticle(nil, nil, 0, 0, 0, 0, 0, 0); return end
     local ret = retTex(name)
     local mode = name == "dot" and 2 or 1
     local size = math.max(7, self.height * 0.0105) * (p.reticleScale or 1)
-    PVADS_setPipReticle(ret, mode == 1 and glowTex(name) or nil, mode, c.r, c.g, c.b, br, size)
+    GWADS_setPipReticle(ret, mode == 1 and glowTex(name) or nil, mode, c.r, c.g, c.b, br, size)
 end
 
-function PVADSOverlay:drawReflex(p, k)
+function GWADSOverlay:drawReflex(p, k)
     if not p.reticle or p.reticle == "none" then return end
     local dx, dy = state.dotX, state.dotY
     local wx, wy, wr = state.winX, state.winY, state.winR
@@ -145,7 +143,7 @@ function PVADSOverlay:drawReflex(p, k)
     local t = retTex(p.reticle) or retTex("dot")
     if not t then return end
     local c = color()
-    local br = PVADS.Settings.brightness or 1
+    local br = GWADS.Settings.brightness or 1
     local size = math.max(7, self.height * 0.0105) * (p.reticleScale or 1)
     if p.reticle ~= "dot" then size = size * 4 end
     self:drawTextureScaled(t, dx - size / 2, dy - size / 2, size, size, math.min(1, k * br), c.r, c.g, c.b)
@@ -163,9 +161,9 @@ end
 local function onScreen(x) return x and x > -9000 end
 
 --- Developer view of the physical weapon presence (Options > Developer > Debug weapon collision).
-function PVADSOverlay:drawPresenceDebug()
-    if not PVADS_getPresence then return end
-    PVADS_getPresence(pres)
+function GWADSOverlay:drawPresenceDebug()
+    if not GWADS_getPresence then return end
+    GWADS_getPresence(pres)
     if not pres.debug or not pres.valid then return end
     local a = pres.amount or 0
     if onScreen(pres.rx) and onScreen(pres.mx) then dotLine(self, pres.rx, pres.ry, pres.mx, pres.my, 0.2, 1, 0.2) end
@@ -183,9 +181,9 @@ function PVADSOverlay:drawPresenceDebug()
     self:drawRect(x, y + #lines * fh + 2, 200 * math.min(1, a), 4, 0.9, 1, 0.3 + 0.7 * (1 - a), 0.2)
 end
 
--- 1.6.0: zoom / zero readout, lower right, for a moment after either changes (PVADS_Scope)
-function PVADSOverlay:drawScopeHud()
-    local hud = PVADS.Scope and PVADS.Scope.hud()
+-- 1.6.0: zoom / zero readout, lower right, for a moment after either changes (GWADS_Scope)
+function GWADSOverlay:drawScopeHud()
+    local hud = GWADS.Scope and GWADS.Scope.hud()
     if not hud then return end
     local parts = {}
     if hud.zoom then parts[#parts + 1] = hud.zoom end
@@ -203,9 +201,9 @@ end
 
 --- 1.8.7 steady aim: a thin breath bar low in the middle of the screen while the breath is used or comes back.
 local steadyState = {}
-function PVADSOverlay:drawBreath()
-    if not PVADS_getSteady or not PVADS.Settings.steady then return end
-    PVADS_getSteady(steadyState)
+function GWADSOverlay:drawBreath()
+    if not GWADS_getSteady or not GWADS.Settings.steady then return end
+    GWADS_getSteady(steadyState)
     local breath, steady = steadyState.breath or 1, steadyState.steady or 0
     local now = getTimestampMs()
     if breath < 0.995 or steady > 0.02 then self.breathSeen = now end
@@ -223,9 +221,9 @@ end
 --- 1.9.0 weapon rest: a small word next to the breath bar while the gun rests (sights up)
 local restState = {}
 local REST_WORDS = { [1] = "PRONE", [2] = "RESTED", [3] = "BIPOD" }
-function PVADSOverlay:drawRest()
-    if not PVADS_getRest or not PVADS.Settings.rest then return end
-    PVADS_getRest(restState)
+function GWADSOverlay:drawRest()
+    if not GWADS_getRest or not GWADS.Settings.rest then return end
+    GWADS_getRest(restState)
     local word = REST_WORDS[math.floor(tonumber(restState.used) or 0)]
     if not word then return end
     local font = UIFont.Small
@@ -235,14 +233,14 @@ function PVADSOverlay:drawRest()
     self:drawText(word, x, y, 0.92, 0.95, 0.9, 0.75, font)
 end
 
-function PVADSOverlay:render()
-    if not PVADS_getState or not PVADS.Controller.ready then return end
-    if PVADS.Settings.presenceDebug and PVADS.Settings.developer then self:drawPresenceDebug() end
+function GWADSOverlay:render()
+    if not GWADS_getState or not GWADS.Controller.ready then return end
+    if GWADS.Settings.presenceDebug and GWADS.Settings.developer then self:drawPresenceDebug() end
     self:drawScopeHud()
-    PVADS_getState(state)
+    GWADS_getState(state)
     if (state.t or 0) > 0 then self:drawBreath(); self:drawRest() end
     if not state.visible then return end
-    local p = PVADS.Controller.profile
+    local p = GWADS.Controller.profile
     if not p then return end
     local t = state.t or 0
     if state.mode == 2 then
@@ -267,7 +265,7 @@ function PVADSOverlay:render()
         local k = math.min(1, math.max(0, (t - 0.6) / 0.4))
         if k > 0 then self:drawReflex(p, k) end
     end
-    if PVADS.Settings.developer and PVADS.Calibrator and PVADS.Calibrator.window and PVADS.Calibrator.window:isVisible() then
+    if GWADS.Settings.developer and GWADS.Calibrator and GWADS.Calibrator.window and GWADS.Calibrator.window:isVisible() then
         -- calibration aid: true screen centre (Viewpoint's aim ray) and the gun's sight axis
         local cx, cy = self.width / 2, self.height / 2
         self:drawRect(cx - 8, cy, 17, 1, 0.9, 0, 1, 1)
@@ -277,15 +275,15 @@ function PVADSOverlay:render()
 end
 
 local function create()
-    if PVADS.overlay then return end
-    local o = PVADSOverlay:new()
+    if GWADS.overlay then return end
+    local o = GWADSOverlay:new()
     o:initialise()
     o:instantiate()
     o:addToUIManager()
     o:setAlwaysOnTop(false)
     o:backMost()
     o:setVisible(false)
-    PVADS.overlay = o
+    GWADS.overlay = o
 end
 
 --[[
@@ -297,18 +295,18 @@ the calibrator aid or the presence debug view), and it is pushed to the back of 
 ]]
 local probe = {}
 local function overlayWanted()
-    if not PVADS.Controller.ready or not PVADS_getState then return false end
-    local s = PVADS.Settings
+    if not GWADS.Controller.ready or not GWADS_getState then return false end
+    local s = GWADS.Settings
     if s.presenceDebug and s.developer then return true end
-    if s.developer and PVADS.Calibrator and PVADS.Calibrator.window and PVADS.Calibrator.window:isVisible() then return true end
-    if PVADS.Scope and PVADS.Scope.hud() then return true end
-    PVADS_getState(probe)
+    if s.developer and GWADS.Calibrator and GWADS.Calibrator.window and GWADS.Calibrator.window:isVisible() then return true end
+    if GWADS.Scope and GWADS.Scope.hud() then return true end
+    GWADS_getState(probe)
     return probe.visible == true or probe.lensUp == true or (probe.t or 0) > 0
 end
 
 local backTick = 0
 local function updateVisibility()
-    local o = PVADS.overlay
+    local o = GWADS.overlay
     if not o then return end
     local want = overlayWanted()
     if want ~= o:isVisible() then
@@ -323,5 +321,5 @@ end
 Events.OnGameStart.Add(create)
 Events.OnTick.Add(updateVisibility)
 Events.OnResolutionChange.Add(function()
-    if PVADS.overlay then PVADS.overlay:setWidth(getCore():getScreenWidth()); PVADS.overlay:setHeight(getCore():getScreenHeight()) end
+    if GWADS.overlay then GWADS.overlay:setWidth(getCore():getScreenWidth()); GWADS.overlay:setHeight(getCore():getScreenHeight()) end
 end)

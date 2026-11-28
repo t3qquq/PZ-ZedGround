@@ -20,7 +20,7 @@ public class EffectsTests {
     }
 
     static void normals() {
-        VtbTests.World w = new VtbTests.World();
+        CoreTests.World w = new CoreTests.World();
         w.wallX = 5;
         WorldCollision.Hit h = new WorldCollision.Hit();
         // east-bound round hits the wall on the edge between tiles 5 and 6
@@ -34,7 +34,7 @@ public class EffectsTests {
         near(h.nx, 1, 1e-12, "west-bound wall normal faces east");
         check(h.edgeDx == -1, "west-bound edge -x");
         // floor
-        VtbTests.World open = new VtbTests.World();
+        CoreTests.World open = new CoreTests.World();
         check(WorldCollision.trace(new V3(2.5, 2.5, 1.4), new V3(6.5, 2.5, -1.0), open, h, null), "floor hit");
         check(h.kind == WorldCollision.HIT_FLOOR && h.nu == 1 && h.nx == 0 && h.ny == 0, "floor normal up");
         // ceiling
@@ -42,7 +42,7 @@ public class EffectsTests {
         check(WorldCollision.trace(new V3(2.5, 2.5, 1.4), new V3(4.5, 2.5, 4.0), open, h, null), "ceiling hit");
         check(h.kind == WorldCollision.HIT_CEILING && h.nu == -1, "ceiling normal down");
         // tree trunk: radial, facing the round
-        VtbTests.World t = new VtbTests.World();
+        CoreTests.World t = new CoreTests.World();
         t.treeX = 5; t.treeY = 2;
         check(WorldCollision.trace(new V3(1.5, 2.55, 1.2), new V3(9.5, 2.55, 1.2), t, h, null), "tree hit");
         check(h.kind == WorldCollision.HIT_TREE, "kind tree");

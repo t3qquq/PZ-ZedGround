@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Weapons"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Weapons"
 
 --[[
 Guns of Marz (Workshop 3722134990, module MarzGuns) compatibility.
@@ -19,7 +17,7 @@ local function fam(family, ids, extra)
     for _, id in ipairs(ids) do
         local def = { family = family }
         if extra then for k, v in pairs(extra) do def[k] = v end end
-        PVADS.RegisterWeaponProfile("MarzGuns." .. id, def)
+        GWADS.RegisterWeaponProfile("MarzGuns." .. id, def)
     end
 end
 
@@ -45,10 +43,10 @@ fam("pistol",      { "SW629", "PYTHON", "RHINO", "MP412", "COLT_SINGLE", "DETECT
 local function redDot(id, reticle, glass, extra)
     local def = { kind = "scope", mag = 1.3, reticle = reticle or "dot", lensScale = 0.95, swayMul = 0.87, zero = 50, glass = glass }
     if extra then for k, v in pairs(extra) do def[k] = v end end
-    PVADS.RegisterOpticProfile("MarzGuns." .. id, def)
+    GWADS.RegisterOpticProfile("MarzGuns." .. id, def)
 end
 local function scope(id, mag, reticle, zero)
-    PVADS.RegisterOpticProfile("MarzGuns." .. id, { kind = "scope", mag = mag, reticle = reticle, zero = zero or 100 })
+    GWADS.RegisterOpticProfile("MarzGuns." .. id, { kind = "scope", mag = mag, reticle = reticle, zero = zero or 100 })
 end
 
 -- long-gun red dots / holographic sights
@@ -82,11 +80,11 @@ scope("PRL1_Scope",    2,  "duplex", 25)                         -- pistol / rev
 -- relief, ADS FOV and ADS time, the red dots' 0.95 lens size and the scopes' 0.80 lens size are unchanged.
 -- Per weapon + optic (optic "" = iron sights), so nothing carries over to other guns or sights.
 local function cal(weapon, optic, def)
-    PVADS.RegisterWeaponOpticOverride("MarzGuns." .. weapon, optic == "" and "" or ("MarzGuns." .. optic), def)
+    GWADS.RegisterWeaponOpticOverride("MarzGuns." .. weapon, optic == "" and "" or ("MarzGuns." .. optic), def)
 end
 
 -- 1.7.16: the iron sight values for the AA12, AK47 and AK74 are gone. They were set by eye before the slope fix
--- (1.7.14) and while the eye still followed the front sight ears; the bench lines these irons up now (PVADS_Compat_Bench).
+-- (1.7.14) and while the eye still followed the front sight ears; the bench lines these irons up now (GWADS_Compat_Bench).
 
 -- AA12 (no optics on this gun)
 
@@ -94,7 +92,7 @@ end
 cal("AK47", "LRX12X_Scope",    { pipScale = 1.02, pipZoom = 1.20 })
 cal("AK47", "TA28_Scope",      { pipY = -0.05, pipScale = 1.02 })
 cal("AK47", "ElcanX2_Scope",   { pipScale = 1.025 })
--- 1.7.14: the AK47 / AK74 Reflex S2, Kobra, OKP3 and JS14 values (made for the old glass) are gone: the bench data (PVADS_Compat_Bench) fits them now.
+-- 1.7.14: the AK47 / AK74 Reflex S2, Kobra, OKP3 and JS14 values (made for the old glass) are gone: the bench data (GWADS_Compat_Bench) fits them now.
 -- AK47 EXPS1: 1.90 on the optic itself (above). LR10X, LR4X, TR06X, PSO1 and EXPS3: already right
 
 -- AK74

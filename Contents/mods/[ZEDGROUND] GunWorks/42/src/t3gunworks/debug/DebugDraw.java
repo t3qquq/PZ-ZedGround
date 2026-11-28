@@ -12,7 +12,7 @@ import t3gunworks.Log;
 /**
  * Draws BallisticsDebug lines (and tracer rounds) inside Viewpoint's 3D view. Runs on the render thread
  * at the end of viewpoint.render.WorldRenderer.drawWeather(SceneData, ...), the same hook and GL state
- * handling used by the published "Project Viewpoint - 3D Tracer Fix" add-on. Every piece of GL state it
+ * handling used by a published 3D tracer fix add-on. Every piece of GL state it
  * touches is saved and restored. Skipped when an Iris shader pack draws the frame (different targets).
  *
  * Only loaded on clients with Viewpoint; any failure disables it for the session.

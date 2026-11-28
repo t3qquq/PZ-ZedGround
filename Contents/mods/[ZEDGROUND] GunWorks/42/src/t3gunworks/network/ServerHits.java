@@ -22,7 +22,7 @@ import zombie.network.packets.hit.PlayerHit;
  * Since 42.22 the server decides hits on players, animals and vehicles itself: it rolls vanilla's hit
  * chance and damage again and ignores what the shooter sent (only zombie hits keep the shooter's
  * result, CombatManager.isHitRolledByClient). A projectile has already decided what it hit, where and
- * with how much energy, so for hits that carry True Ballistics' marker the server keeps the shooter's
+ * with how much energy, so for hits that carry GunWorks' marker the server keeps the shooter's
  * verdict - exactly what vanilla does for zombies and what 42.21 did for every target - and then runs
  * its usual validation (anti-cheat, ServerValidator).
  *

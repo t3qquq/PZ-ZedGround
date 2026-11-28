@@ -61,7 +61,7 @@ public final class TargetedWound {
     // ----------------------------------------------------------------------------- hit packet bits
     //
     // Project Zomboid 42.22 hit packets: every hit is a zombie.network.fields.hit.Hit whose hitHead byte
-    // only ever holds 0..3 in vanilla (bits 0-1). True Ballistics uses the rest of that byte:
+    // only ever holds 0..3 in vanilla (bits 0-1). GunWorks uses the rest of that byte:
     //   bits 2-6  BodyPartType ordinal + 1 (0 = no exact part)
     //   bit  7    "this hit was decided by a projectile" (the server keeps the shooter's verdict and damage)
     // A server that runs this jar reads and clears the extra bits before vanilla processes the packet

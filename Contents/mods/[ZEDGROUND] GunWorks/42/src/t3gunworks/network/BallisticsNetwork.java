@@ -21,7 +21,7 @@ import zombie.network.packets.INetworkPacket;
  *
  * Project Zomboid's firearm networking is shooter-authoritative with server validation: the shooting
  * client resolves hits and sends PlayerHit* packets that the server validates (anti-cheat: distance,
- * ammo, fire rate, damage cap) and applies. True Ballistics keeps that pipeline - it sends the very same
+ * ammo, fire rate, damage cap) and applies. GunWorks keeps that pipeline - it sends the very same
  * packet vanilla's attackCollisionCheck sends (PacketType.PlayerHit, 42.22) - but only once the round
  * has actually landed:
  *
@@ -40,7 +40,7 @@ public final class BallisticsNetwork {
     private long lastSendNanos, lastSentFireNanos;
     private final ArrayList<CombatManager.TargetHitList> lists = new ArrayList<>(ShotGroup.MAX_TARGETS);
 
-    /** True once the server answered the handshake and runs the True Ballistics server component. */
+    /** True once the server answered the handshake and runs the GunWorks server component. */
     public static volatile boolean serverConfirmed;
     public static volatile String serverVersion = "";
 

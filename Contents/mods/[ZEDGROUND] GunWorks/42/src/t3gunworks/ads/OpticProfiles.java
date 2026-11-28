@@ -521,7 +521,7 @@ public final class OpticProfiles {
     static File file() {
         return fileOverride != null
             ? fileOverride
-            : new File(ZomboidFileSystem.instance.getCacheDir() + File.separator + "Lua" + File.separator + "PVADS_OpticProfiles.txt");
+            : new File(ZomboidFileSystem.instance.getCacheDir() + File.separator + "Lua" + File.separator + "GWADS_OpticProfiles.txt");
     }
 
     static synchronized void forget() {
@@ -608,7 +608,7 @@ public final class OpticProfiles {
             Path var3 = new File(var0.getPath() + ".tmp").toPath();
 
             try (BufferedWriter var4 = Files.newBufferedWriter(var3, StandardCharsets.UTF_8)) {
-                var4.write("# Project Viewpoint ADS - your optic calibrations (one optic model + mount per line; applies to every gun that mounts it)\r\n");
+                var4.write("# GunWorks ADS - your optic calibrations (one optic model + mount per line; applies to every gun that mounts it)\r\n");
                 var4.write("# Format: opticmodel@mount[@gunmodel]=>field=value;...\r\n");
 
                 for (Entry var6 : USER.entrySet()) {

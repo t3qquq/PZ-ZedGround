@@ -1,7 +1,5 @@
--- Project Viewpoint: Recoil & ADS - (c) 2026 the author of Project Viewpoint (Workshop 3812612054). All rights reserved.
--- Not open source: do not copy, modify, reuse or redistribute without permission (see LICENSE.txt).
--- ZEDGROUND: absorbed into [ZEDGROUND] GunWorks with the author's permission (code reuse granted to t3qquq).
-require "PVADS/PVADS_Controller"
+-- [ZEDGROUND] GunWorks - ADS module. Based on code by Matthew, used with permission.
+require "GWADS/GWADS_Controller"
 
 --[[
 Aiming takes priority over menus that share its inputs.
@@ -18,25 +16,25 @@ Both can be turned off with the "Aiming takes priority" option.
 ]]
 
 local P = {}
-PVADS.Priority = P
+GWADS.Priority = P
 
 local function enabled()
-    return PVADS.Settings.aimPriority ~= false
+    return GWADS.Settings.aimPriority ~= false
 end
 
 local function gunInHand(pl)
-    return pl and not pl:isDead() and PVADS.Controller.weapon(pl) ~= nil
+    return pl and not pl:isDead() and GWADS.Controller.weapon(pl) ~= nil
 end
 
 --- The ADS key press belongs to ADS (not to a radial menu / UI toggle on the same key).
 function P.ownsKey(key)
-    if not enabled() or not PVADS.Controller.ready then return false end
-    local s = PVADS.Settings
-    if PVADS.refreshKeys then PVADS.refreshKeys() end
+    if not enabled() or not GWADS.Controller.ready then return false end
+    local s = GWADS.Settings
+    if GWADS.refreshKeys then GWADS.refreshKeys() end
     if key ~= s.key or s.mode == 1 or s.mode == 4 then return false end   -- aim / click modes do not use the ADS key
     local pl = getSpecificPlayer(0)
     if not gunInHand(pl) or pl:getVehicle() then return false end
-    return PVADS_canAds and PVADS_canAds() and true or false
+    return GWADS_canAds and GWADS_canAds() and true or false
 end
 
 --- Aiming a firearm right now (hip or sights).
@@ -49,7 +47,7 @@ end
 local function wrapKeyHandler(eventName, owner, field)
     local original = owner and owner[field]
     if type(original) ~= "function" then
-        PVADS.log("priority: " .. tostring(field) .. " not found; the ADS key may still open its menu")
+        GWADS.log("priority: " .. tostring(field) .. " not found; the ADS key may still open its menu")
         return
     end
     Events[eventName].Remove(original)
@@ -64,7 +62,7 @@ end
 
 local function wrapViewpointUI()
     local T = ViewpointUI and ViewpointUI.Interaction and ViewpointUI.Interaction.Target
-    if not T or type(T.update) ~= "function" or T.pvadsWrapped then return false end
+    if not T or type(T.update) ~= "function" or T.gwadsWrapped then return false end
     local original = T.update
     T.update = function(...)
         local ok, aiming = pcall(P.aimingGun)
@@ -74,8 +72,8 @@ local function wrapViewpointUI()
         end
         return original(...)
     end
-    T.pvadsWrapped = true
-    PVADS.log("priority: Viewpoint Interface prompts step aside while aiming")
+    T.gwadsWrapped = true
+    GWADS.log("priority: Viewpoint Interface prompts step aside while aiming")
     return true
 end
 

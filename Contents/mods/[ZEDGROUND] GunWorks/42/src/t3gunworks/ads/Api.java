@@ -12,37 +12,37 @@ import zombie.scripting.objects.ModelAttachment;
 
 
 public final class Api {
-    @LuaMethod(name = "PVADS_version", global = true)
+    @LuaMethod(name = "GWADS_version", global = true)
     public static String version() {
         return "1.9.1";
     }
 
-    @LuaMethod(name = "PVADS_available", global = true)
+    @LuaMethod(name = "GWADS_available", global = true)
     public static Boolean available() {
         return VP.ok;
     }
 
-    @LuaMethod(name = "PVADS_viewOn", global = true)
+    @LuaMethod(name = "GWADS_viewOn", global = true)
     public static Boolean viewOn() {
         return VP.viewOn();
     }
 
-    @LuaMethod(name = "PVADS_firstPerson", global = true)
+    @LuaMethod(name = "GWADS_firstPerson", global = true)
     public static Boolean firstPerson() {
         return VP.firstPerson();
     }
 
-    @LuaMethod(name = "PVADS_setWant", global = true)
+    @LuaMethod(name = "GWADS_setWant", global = true)
     public static void setWant(Object var0) {
         ADS.setWant(bool(var0, false));
     }
 
-    @LuaMethod(name = "PVADS_setSuspended", global = true)
+    @LuaMethod(name = "GWADS_setSuspended", global = true)
     public static void setSuspended(Object var0) {
         ADS.suspended = bool(var0, false);
     }
 
-    @LuaMethod(name = "PVADS_setClickAim", global = true)
+    @LuaMethod(name = "GWADS_setClickAim", global = true)
     public static void setClickAim(Object var0) {
         AimClick.enabled = bool(var0, false);
         if (!AimClick.enabled) {
@@ -50,78 +50,78 @@ public final class Api {
         }
     }
 
-    @LuaMethod(name = "PVADS_setAimAllowed", global = true)
+    @LuaMethod(name = "GWADS_setAimAllowed", global = true)
     public static void setAimAllowed(Object var0, Object var1) {
         AimClick.blockedWhy = var1 != null ? var1.toString() : "";
         AimClick.allowed = bool(var0, false);
     }
 
-    @LuaMethod(name = "PVADS_optionsReady", global = true)
+    @LuaMethod(name = "GWADS_optionsReady", global = true)
     public static Boolean optionsReady() {
         return Options.init();
     }
 
-    @LuaMethod(name = "PVADS_getOptions", global = true)
+    @LuaMethod(name = "GWADS_getOptions", global = true)
     public static KahluaTable getOptions(KahluaTable var0) {
         Options.fill(var0);
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_optionsSignature", global = true)
+    @LuaMethod(name = "GWADS_optionsSignature", global = true)
     public static Double optionsSignature() {
         return Options.signature();
     }
 
-    @LuaMethod(name = "PVADS_aimLocked", global = true)
+    @LuaMethod(name = "GWADS_aimLocked", global = true)
     public static Boolean aimLocked() {
         return AimClick.locked;
     }
 
-    @LuaMethod(name = "PVADS_clearAimLock", global = true)
+    @LuaMethod(name = "GWADS_clearAimLock", global = true)
     public static void clearAimLock() {
         AimClick.clear();
     }
 
-    @LuaMethod(name = "PVADS_canAds", global = true)
+    @LuaMethod(name = "GWADS_canAds", global = true)
     public static Boolean canAds() {
         return ADS.canAds();
     }
 
-    @LuaMethod(name = "PVADS_setDeveloper", global = true)
+    @LuaMethod(name = "GWADS_setDeveloper", global = true)
     public static void setDeveloper(Object var0) {
         Log.dev = bool(var0, false);
     }
 
-    @LuaMethod(name = "PVADS_setSwayFactor", global = true)
+    @LuaMethod(name = "GWADS_setSwayFactor", global = true)
     public static void setSwayFactor(Object var0) {
         // ZEDGROUND: ignored. The sway multiplier is computed in Java from the server's sandbox (Gunplay.stability).
     }
 
-    @LuaMethod(name = "PVADS_setOpticShape", global = true)
+    @LuaMethod(name = "GWADS_setOpticShape", global = true)
     public static void setOpticShape(Object var0, Object var1, Object var2, Object var3) {
         if (var0 != null) {
             ADS.opticShapes.put(ADS.shortName(var0.toString()), new float[]{(float)num(var1, 0.03), (float)num(var2, 0.12), (float)num(var3, 0.0)});
         }
     }
 
-    @LuaMethod(name = "PVADS_setScopeMag", global = true)
+    @LuaMethod(name = "GWADS_setScopeMag", global = true)
     public static void setScopeMag(Object var0, Object var1) {
         ADS.setMagLevel((float)Math.max(0.0, Math.min(25.0, num(var0, 0.0))), bool(var1, false));
     }
 
-    @LuaMethod(name = "PVADS_setZero", global = true)
+    @LuaMethod(name = "GWADS_setZero", global = true)
     public static void setZero(Object var0) {
         ADS.zeroLive = (float)Math.max(0.0, Math.min(1000.0, num(var0, 0.0)));
     }
 
-    @LuaMethod(name = "PVADS_clearProfile", global = true)
+    @LuaMethod(name = "GWADS_clearProfile", global = true)
     public static void clearProfile() {
         ADS.P.valid = false;
         Sight.clear();
         OpticProfiles.forget();
     }
 
-    @LuaMethod(name = "PVADS_setProfile", global = true)
+    @LuaMethod(name = "GWADS_setProfile", global = true)
     public static void setProfile(KahluaTable var0) {
         if (var0 == null) {
             ADS.P.valid = false;
@@ -317,71 +317,71 @@ public final class Api {
         }
     }
 
-    @LuaMethod(name = "PVADS_setOpticModelProfile", global = true)
+    @LuaMethod(name = "GWADS_setOpticModelProfile", global = true)
     public static void setOpticModelProfile(Object var0, KahluaTable var1) {
         if (var0 != null) {
             OpticProfiles.setShipped(var0.toString(), var1);
         }
     }
 
-    @LuaMethod(name = "PVADS_opticKey", global = true)
+    @LuaMethod(name = "GWADS_opticKey", global = true)
     public static String opticKey() {
         return OpticProfiles.curKey;
     }
 
-    @LuaMethod(name = "PVADS_opticLabel", global = true)
+    @LuaMethod(name = "GWADS_opticLabel", global = true)
     public static String opticLabel() {
         return OpticProfiles.label();
     }
 
-    @LuaMethod(name = "PVADS_opticSource", global = true)
+    @LuaMethod(name = "GWADS_opticSource", global = true)
     public static String opticSource() {
         return OpticProfiles.curSource;
     }
 
-    @LuaMethod(name = "PVADS_isOpticField", global = true)
+    @LuaMethod(name = "GWADS_isOpticField", global = true)
     public static Boolean isOpticField(Object var0) {
         return var0 != null && OpticProfiles.isField(var0.toString());
     }
 
-    @LuaMethod(name = "PVADS_effective", global = true)
+    @LuaMethod(name = "GWADS_effective", global = true)
     public static Double effective(Object var0) {
         float var1 = var0 == null ? Float.NaN : OpticProfiles.effective(var0.toString());
         return Float.isNaN(var1) ? null : (double)var1;
     }
 
-    @LuaMethod(name = "PVADS_userOpticSet", global = true)
+    @LuaMethod(name = "GWADS_userOpticSet", global = true)
     public static Boolean userOpticSet(Object var0, Object var1) {
         return var0 != null && var1 instanceof Number && OpticProfiles.userSet(var0.toString(), ((Number)var1).floatValue());
     }
 
-    @LuaMethod(name = "PVADS_userOpticClear", global = true)
+    @LuaMethod(name = "GWADS_userOpticClear", global = true)
     public static Boolean userOpticClear() {
         return OpticProfiles.userClear();
     }
 
-    @LuaMethod(name = "PVADS_userOpticUndo", global = true)
+    @LuaMethod(name = "GWADS_userOpticUndo", global = true)
     public static String userOpticUndo() {
         return OpticProfiles.undo();
     }
 
-    @LuaMethod(name = "PVADS_userOpticSave", global = true)
+    @LuaMethod(name = "GWADS_userOpticSave", global = true)
     public static Boolean userOpticSave() {
         return OpticProfiles.save();
     }
 
-    @LuaMethod(name = "PVADS_userOpticDirty", global = true)
+    @LuaMethod(name = "GWADS_userOpticDirty", global = true)
     public static Boolean userOpticDirty() {
         return OpticProfiles.dirty();
     }
 
-    @LuaMethod(name = "PVADS_userOpticFields", global = true)
+    @LuaMethod(name = "GWADS_userOpticFields", global = true)
     public static KahluaTable userOpticFields(KahluaTable var0) {
         OpticProfiles.fillUser(var0);
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_opticProfileFile", global = true)
+    @LuaMethod(name = "GWADS_opticProfileFile", global = true)
     public static String opticProfileFile() {
         try {
             return OpticProfiles.file().getPath();
@@ -390,7 +390,7 @@ public final class Api {
         }
     }
 
-    @LuaMethod(name = "PVADS_setSettings", global = true)
+    @LuaMethod(name = "GWADS_setSettings", global = true)
     public static void setSettings(KahluaTable var0) {
         if (var0 != null) {
             ADS.Settings var1 = ADS.S;
@@ -446,12 +446,12 @@ public final class Api {
         }
     }
 
-    @LuaMethod(name = "PVADS_setSteady", global = true)
+    @LuaMethod(name = "GWADS_setSteady", global = true)
     public static void setSteady(Object var0) {
         ADS.steadyHeld = bool(var0, false);
     }
 
-    @LuaMethod(name = "PVADS_getSteady", global = true)
+    @LuaMethod(name = "GWADS_getSteady", global = true)
     public static KahluaTable getSteady(KahluaTable var0) {
         if (var0 == null) {
             return null;
@@ -462,12 +462,12 @@ public final class Api {
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_setBipod", global = true)
+    @LuaMethod(name = "GWADS_setBipod", global = true)
     public static void setBipod(Object var0) {
         Rest.bipodDeployed = bool(var0, false);
     }
 
-    @LuaMethod(name = "PVADS_getRest", global = true)
+    @LuaMethod(name = "GWADS_getRest", global = true)
     public static KahluaTable getRest(KahluaTable var0) {
         if (var0 == null) {
             return null;
@@ -483,12 +483,12 @@ public final class Api {
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_presenceTick", global = true)
+    @LuaMethod(name = "GWADS_presenceTick", global = true)
     public static void presenceTick() {
         Presence.tick();
     }
 
-    @LuaMethod(name = "PVADS_getPresence", global = true)
+    @LuaMethod(name = "GWADS_getPresence", global = true)
     public static KahluaTable getPresence(KahluaTable var0) {
         if (var0 == null) {
             return null;
@@ -520,7 +520,7 @@ public final class Api {
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_setPipReticle", global = true)
+    @LuaMethod(name = "GWADS_setPipReticle", global = true)
     public static void setPipReticle(Object var0, Object var1, Object var2, Object var3, Object var4, Object var5, Object var6, Object var7) {
         Pip.retTex = var0 instanceof Texture ? (Texture)var0 : null;
         Pip.glowTex = var1 instanceof Texture ? (Texture)var1 : null;
@@ -532,7 +532,7 @@ public final class Api {
         Pip.retMode = (int)num(var2, 0.0);
     }
 
-    @LuaMethod(name = "PVADS_getState", global = true)
+    @LuaMethod(name = "GWADS_getState", global = true)
     public static KahluaTable getState(KahluaTable var0) {
         if (var0 == null) {
             return null;
@@ -568,7 +568,7 @@ public final class Api {
         return var0;
     }
 
-    @LuaMethod(name = "PVADS_probe", global = true)
+    @LuaMethod(name = "GWADS_probe", global = true)
     public static String probe() {
         StringBuilder var0 = new StringBuilder();
 

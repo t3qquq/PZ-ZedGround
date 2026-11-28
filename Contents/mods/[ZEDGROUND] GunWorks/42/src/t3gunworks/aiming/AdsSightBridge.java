@@ -5,12 +5,12 @@ import t3gunworks.ads.Sight;
 import zombie.network.GameServer;
 
 /**
- * Link to the absorbed Recoil &amp; ADS code (t3gunworks.ads).
+ * Link to the ADS code (t3gunworks.ads).
  *
  * While the sights are raised, ADS publishes the line the player actually looks along - the gun's sight
  * axis after sway, recoil kick and weapon inertia, i.e. exactly where the red dot / reticle is drawn - plus the
  * sight's zero distance (Sight.ray(double[7]): origin x,y,u; unit direction x,y,u; zero metres).
- * True Ballistics then aims along that line instead of the screen centre, and zeroes to that sight.
+ * GunWorks then aims along that line instead of the screen centre, and zeroes to that sight.
  * Client only: on a dedicated server this always reports "no sight" without loading the ADS code.
  */
 public final class AdsSightBridge {

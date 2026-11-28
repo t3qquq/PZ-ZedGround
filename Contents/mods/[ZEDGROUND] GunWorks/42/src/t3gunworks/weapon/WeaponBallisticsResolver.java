@@ -77,7 +77,7 @@ public final class WeaponBallisticsResolver {
 
     /**
      * How far rounds from this weapon fly before they are removed, in metres. In multiplayer, when the
-     * server has not confirmed that it runs the True Ballistics server component, hits must stay inside
+     * server has not confirmed that it runs the GunWorks server component, hits must stay inside
      * vanilla's anti-cheat distance (weapon MaxRange + 5) or the shooter would be kicked.
      */
     public static double maxDistance(HandWeapon w, BallisticProfile p, boolean vanillaRangeOnly) {

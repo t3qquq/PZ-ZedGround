@@ -7,7 +7,7 @@ import zombie.characters.IsoGameCharacter;
  * dismemberment mod whose zombies have lost a forearm: rounds must then pass where the forearm was.
  * Register with {@link BallisticsAPI#setBodyPartFilter(BodyPartFilter)}.
  *
- * Called on the game thread every time True Ballistics builds the hit capsules of a character near a
+ * Called on the game thread every time GunWorks builds the hit capsules of a character near a
  * round's path, so it must be fast and allocation-free.
  */
 public interface BodyPartFilter {

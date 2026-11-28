@@ -7,7 +7,7 @@ import zombie.characters.Stats;
 import zombie.characters.skills.PerkFactory;
 
 /**
- * ZEDGROUND gunplay numbers for the absorbed ADS code. Everything that decides where a shot lands comes from
+ * ZEDGROUND gunplay numbers for the ADS code. Everything that decides where a shot lands comes from
  * the server's sandbox (BallisticsConfig, page GunWorks), never from a player's own options:
  *
  *   sway      0.0045 rad x weapon swayMul x stability(player) x ADS engagement x steady/gasp x rest

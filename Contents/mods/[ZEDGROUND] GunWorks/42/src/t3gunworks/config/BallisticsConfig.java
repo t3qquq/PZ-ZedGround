@@ -19,7 +19,7 @@ import zombie.ZomboidFileSystem;
  * a client cannot give itself flatter bullets.
  *
  * Personal/developer switches (debug drawing, logging) live in a small local file
- * Zomboid/ViewpointTrueBallistics/settings.ini that is created on first start.
+ * Zomboid/GunWorks/settings.ini that is created on first start.
  */
 public final class BallisticsConfig {
 
@@ -46,7 +46,7 @@ public final class BallisticsConfig {
     /** Server-wide switch for the shot / wound / network log lines (same output as the verbose + network switches). */
     public static volatile boolean debugLog = true;
 
-    // ---- gunplay of the absorbed Recoil & ADS code (t3gunworks.ads.Gunplay); players cannot override these ----
+    // ---- gunplay of the ADS code (t3gunworks.ads.Gunplay); players cannot override these ----
     public static volatile boolean gunplay = true;
     /** Sway multiplier at Aiming 0 and 10 (ADS's own curve is 1.35 -> 0.70). */
     public static volatile double swayAimingL0 = 2.0, swayAimingL10 = 0.35;
@@ -70,7 +70,7 @@ public final class BallisticsConfig {
     public static volatile boolean debugTrajectories = false;
     public static volatile boolean debugImpacts = false;
     public static volatile boolean debugNetwork = false;
-    /** Live hit capsules of nearby characters (ZGB_debug("hitboxes", true)); this session only, not saved. */
+    /** Live hit capsules of nearby characters (GW_debug("hitboxes", true)); this session only, not saved. */
     public static volatile boolean debugHitboxes = false;
     public static volatile boolean verbose = false;
     public static volatile int tracerEvery = 0;
@@ -219,7 +219,7 @@ public final class BallisticsConfig {
             p.setProperty("bulletHoleMinutes", Double.toString(t3gunworks.effects.ImpactEffects.holeMinutes));
             p.setProperty("debrisAmount", Double.toString(t3gunworks.effects.ImpactEffects.debrisAmount));
             try (OutputStream out = new FileOutputStream(f)) {
-                p.store(out, "Viewpoint True Ballistics - personal/developer settings. Gameplay values are sandbox options (page GunWorks).");
+                p.store(out, "GunWorks - personal/developer settings. Gameplay values are sandbox options (page GunWorks).");
             }
         } catch (Throwable t) {
             Log.error("could not write " + localFile(), t);

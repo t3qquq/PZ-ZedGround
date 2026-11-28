@@ -17,7 +17,7 @@ import zombie.network.GameServer;
 public class Main {
 
     public static void main(String[] args) {
-        Log.info("ZEDGROUND GunWorks " + BallisticsAPI.VERSION + " (Viewpoint True Ballistics 1.4.6 for PZ 42.22) loading ("
+        Log.info("ZEDGROUND GunWorks " + BallisticsAPI.VERSION + " loading ("
             + (GameServer.server ? "dedicated server" : "client") + ")");
         try {
             BallisticsConfig.loadLocal();
@@ -51,21 +51,21 @@ public class Main {
         if (!ok) {
             Hooks.disabled = true;
             Hooks.disabledReason = "a required game method is missing (game update?)";
-            Log.error("True Ballistics disabled: " + Hooks.disabledReason + ". Vanilla firearm combat is used.", null);
+            Log.error("GunWorks disabled: " + Hooks.disabledReason + ". Vanilla firearm combat is used.", null);
         }
 
         if (!GameServer.server) {
             ViewpointBridge.init();
             if (ViewpointBridge.available) {
-                // Project Viewpoint: Recoil & ADS 1.9.1, absorbed (t3gunworks.ads; hooks in AdsPatches).
+                // ADS module (t3gunworks.ads; hooks in AdsPatches).
                 try {
-                    t3gunworks.ads.Log.info("Recoil & ADS 1.9.1 (absorbed into ZEDGROUND GunWorks) loading");
+                    t3gunworks.ads.Log.info("ADS module loading");
                     t3gunworks.ads.VP.init();
                 } catch (Throwable t) {
-                    Log.error("absorbed ADS failed to start; sights, recoil and sway are off", t);
+                    Log.error("ADS module failed to start; sights, recoil and sway are off", t);
                 }
             } else {
-                Log.warn("Viewpoint not available: absorbed ADS stays off.");
+                Log.warn("Viewpoint not available: ADS module stays off.");
             }
             if (ViewpointBridge.available) {
                 check("viewpoint.input.CrosshairAim", "snapshot", "Viewpoint camera hook", false);

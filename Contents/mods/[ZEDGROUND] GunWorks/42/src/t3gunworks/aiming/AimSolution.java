@@ -19,6 +19,6 @@ public final class AimSolution {
     public boolean viewpoint;               // aim came from Viewpoint's camera (else vanilla iso aim)
     public boolean thirdPerson;
     public boolean gunplay;                 // aimed by Viewpoint 0.1.6's Gunplay Rework crosshair (its sway is the spread)
-    public boolean adsSight;                // aimed along Project Viewpoint ADS's raised sight line
+    public boolean adsSight;                // aimed along GunWorks ADS's raised sight line
     public double zeroDistance;             // m, zero actually used for this shot
 }

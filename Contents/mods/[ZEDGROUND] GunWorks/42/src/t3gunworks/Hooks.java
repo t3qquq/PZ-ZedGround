@@ -121,7 +121,7 @@ public final class Hooks {
         if (!disabled) {
             disabled = true;
             disabledReason = why;
-            Log.error("True Ballistics switched itself off for this session: " + why + ". Vanilla firearm combat is used.", null);
+            Log.error("GunWorks switched itself off for this session: " + why + ". Vanilla firearm combat is used.", null);
         }
     }
 
@@ -259,7 +259,7 @@ public final class Hooks {
         }
     }
 
-    /** viewpoint.gunplay.Gunplay.active exit: true = True Ballistics owns this aim, Viewpoint gunplay stands down. */
+    /** viewpoint.gunplay.Gunplay.active exit: true = GunWorks owns this aim, Viewpoint gunplay stands down. */
     public static boolean overrideGunplay(Object owner, Object weapon) {
         try {
             return t3gunworks.aiming.CrosshairOverride.ownsAim(owner, weapon);
@@ -278,7 +278,7 @@ public final class Hooks {
         }
     }
 
-    /** viewpoint.gunplay.Gunplay.reticle exit: the aim ring shows True Ballistics' dispersion. */
+    /** viewpoint.gunplay.Gunplay.reticle exit: the aim ring shows GunWorks' dispersion. */
     public static boolean gunplayReticle(Object reticle, boolean skip) {
         try {
             return t3gunworks.aiming.CrosshairOverride.reticle(reticle, skip);

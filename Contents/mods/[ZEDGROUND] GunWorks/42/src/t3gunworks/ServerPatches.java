@@ -12,7 +12,7 @@ import me.zed_0xff.zombie_buddy.Patch;
  *       - vanilla rejects hits beyond the connection's relevant range; widened the same way for firearms
  *   zombie.network.packets.hit.PlayerHitZombiePacket.isConsistent(IConnection)
  *   zombie.network.packets.hit.PlayerHitPlayerPacket.isConsistent(IConnection)
- *       - True Ballistics' line-of-fire / damage validation (ServerValidator); a failed check removes the hit
+ *       - GunWorks' line-of-fire / damage validation (ServerValidator); a failed check removes the hit
  *   zombie.network.packets.hit.PlayerHitPacket.processServer(PacketType, UdpConnection)      (42.22)
  *   zombie.CombatManager.isHitRolledByClient(IsoMovingObject)                                (42.22, static)
  *   zombie.CombatManager.getHitData(IsoLivingCharacter, HandWeapon, IsoMovingObject, float)  (42.22)

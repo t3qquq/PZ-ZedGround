@@ -4,11 +4,11 @@ import me.zed_0xff.zombie_buddy.Exposer;
 import t3gunworks.ads.Api;
 
 /**
- * Lua table PVADSJ for the absorbed Project Viewpoint ADS Lua (media/lua/.../PVADS). ZombieBuddy only discovers
+ * Lua table GWADSJ for the ADS Lua (media/lua/.../GWADS). ZombieBuddy only discovers
  * @LuaClass in package t3gunworks itself, so this forwards to t3gunworks.ads.Api. Generated from Api's
  * public static methods; keep the two in step.
  */
-@Exposer.LuaClass(name = "PVADSJ")
+@Exposer.LuaClass(name = "GWADSJ")
 public final class AdsApi {
     private AdsApi() {}
 
