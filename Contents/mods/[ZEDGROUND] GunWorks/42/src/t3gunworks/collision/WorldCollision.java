@@ -203,7 +203,6 @@ public final class WorldCollision {
         if (c == WorldQuery.CELL_TREE) {
             return cylinder(a, dx, dy, du, ix + 0.5, iy + 0.5, TREE_RADIUS, floor, floor + TREE_HEIGHT, t0, t1);
         }
-        if (!BallisticsConfig.furnitureCollision) return -1;
         double top = floor + (c == WorldQuery.CELL_SOLID ? SOLID_HEIGHT : LOW_SOLID_HEIGHT);
         return box(a, dx, dy, du, ix + FURNITURE_INSET, iy + FURNITURE_INSET, floor, ix + 1 - FURNITURE_INSET,
             iy + 1 - FURNITURE_INSET, top, t0, t1);

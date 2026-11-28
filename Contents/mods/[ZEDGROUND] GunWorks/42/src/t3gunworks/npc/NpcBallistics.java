@@ -89,8 +89,8 @@ public final class NpcBallistics {
 
         BallisticProfile prof = WeaponBallisticsResolver.resolve(w);
         double v0 = prof.muzzleVelocity * BallisticsConfig.velocityScale;
-        double g = BallisticsConfig.GRAVITY * BallisticsConfig.gravityScale * prof.gravityScale;
-        double k = prof.drag * BallisticsConfig.dragScale;
+        double g = BallisticsConfig.GRAVITY * prof.gravityScale;
+        double k = prof.drag;
         double range = WeaponBallisticsResolver.maxDistance(w, prof, false);
         if (maxDistance > 0) range = Math.min(range, maxDistance);
         range = Math.min(range, HARD_CAP);
@@ -120,7 +120,7 @@ public final class NpcBallistics {
         if (nextId > 1_000_000_000) nextId = 1;
         int pellets = prof.pelletCount;
         double cone = Math.toRadians(prof.pelletSpreadDeg);
-        double lifetime = prof.lifetime > 0 ? prof.lifetime : BallisticsConfig.projectileLifetime;
+        double lifetime = prof.lifetime > 0 ? prof.lifetime : BallisticsConfig.PROJECTILE_LIFETIME;
 
         KahluaTable out = LuaManager.platform.newTable();
         out.rawset("id", (double) id);

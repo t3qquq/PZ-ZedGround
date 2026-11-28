@@ -57,17 +57,8 @@ public class DamageOverflowTests {
         BallisticsConfig.debugLog = false;
         BallisticsConfig.verbose = false;
 
-        // vanilla behaviour (overflow off, head share = vanilla): the chest stops at -35
-        BallisticsConfig.overflowDamage = false;
-        BallisticsConfig.headDamageShare = 0.6;
+        // overflow: every chest round counts
         BodyDamage bd = body();
-        check(near(shot(bd, CHEST, 60, BULLET), 79f), "vanilla chest shot 1 -> 79");
-        check(near(shot(bd, CHEST, 60, BULLET), 65f), "vanilla chest shot 2 -> 65 (part empty)");
-        check(near(shot(bd, CHEST, 60, BULLET), 65f), "vanilla chest shot 3 does nothing");
-
-        // overflow on: every chest round counts
-        BallisticsConfig.overflowDamage = true;
-        bd = body();
         check(near(shot(bd, CHEST, 60, BULLET), 79f), "overflow chest shot 1 -> 79 (no overflow yet)");
         check(near(shot(bd, CHEST, 60, BULLET), 58f), "overflow chest shot 2 -> 58");
         check(near(shot(bd, CHEST, 60, BULLET), 37f), "overflow chest shot 3 -> 37");
@@ -76,19 +67,12 @@ public class DamageOverflowTests {
         check(bd.getBodyParts().get(CHEST).getHealth() == 0f, "chest part itself stays at 0");
 
         // head share 1.0: a full head wound counts 100
-        BallisticsConfig.headDamageShare = 1.0;
         bd = body();
         check(near(shot(bd, HEAD, 50, BULLET), 50f), "head 50 with share 1.0 -> 50 (vanilla 70)");
         bd = body();
         check(shot(bd, HEAD, 120, BULLET) <= 0.05f, "head 120 with share 1.0 kills");
-        BallisticsConfig.headDamageShare = 0.6;
-        BallisticsConfig.overflowDamage = false;
-        bd = body();
-        check(near(shot(bd, HEAD, 120, BULLET), 40f), "head 120 vanilla -> 40");
 
         // other parts keep vanilla shares; the neck is not changed by the head setting
-        BallisticsConfig.overflowDamage = true;
-        BallisticsConfig.headDamageShare = 1.0;
         bd = body();
         check(near(shot(bd, NECK, 50, BULLET), 65f), "neck 50 -> 65 (share 0.7 kept)");
 

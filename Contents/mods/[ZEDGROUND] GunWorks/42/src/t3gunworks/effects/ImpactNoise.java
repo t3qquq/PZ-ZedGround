@@ -39,7 +39,7 @@ public final class ImpactNoise {
                 skippedNearShooter++;
                 return;
             }
-            int r = BulletSoundMath.noiseRadius(energyJ, BallisticsConfig.impactNoiseScale);
+            int r = BulletSoundMath.noiseRadius(energyJ, BallisticsConfig.IMPACT_NOISE_SCALE);
             if (!BOOK.admit(shotKey, x, y, r)) {
                 if (BallisticsConfig.logVerbose()) {
                     Log.info(String.format("impact noise (%s): skipped at %.1f,%.1f r=%d (shot %d already has %d noise(s) nearby or at the limit)",
@@ -64,6 +64,6 @@ public final class ImpactNoise {
 
     public static String stats() {
         return "impact noise: made=" + made + " nearShooter=" + skippedNearShooter + " merged/limited=" + BOOK.dropped
-            + " on=" + BallisticsConfig.impactNoise + " scale=" + BallisticsConfig.impactNoiseScale;
+            + " on=" + BallisticsConfig.impactNoise;
     }
 }

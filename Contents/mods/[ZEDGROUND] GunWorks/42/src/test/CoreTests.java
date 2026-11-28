@@ -194,8 +194,6 @@ public class CoreTests {
         near(hit.point.x, 5.5 - 0.18, 1e-9, "trunk surface");
         check(!WorldCollision.trace(new V3(0.5, 0.9, 1.2), new V3(9.5, 0.9, 1.2), w, hit, null), "missing the trunk by 22 cm passes");
 
-        // Furniture boxes respect the setting
-        BallisticsConfig.furnitureCollision = true;
     }
 
     static void hitboxes() {

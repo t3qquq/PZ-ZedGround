@@ -80,9 +80,6 @@ public class PvpDamageTests {
         BallisticsConfig.pvpHeadMultiplier = 2.35;
         BallisticsConfig.pvpRifleBodyMultiplier = 1.3;
         BallisticsConfig.pvpArmorReduction = 0.0; // a bare test player has no clothing to read
-        BallisticsConfig.dragScale = 1.0;
-        BallisticsConfig.overflowDamage = false;  // a model wound must overflow regardless
-        BallisticsConfig.headDamageShare = 1.0;   // and use vanilla shares regardless
 
         BallisticProfile rifle = AmmoBallisticsResolver.resolve("base:bullets_556", 1, 30, 1.6, 0);
         BallisticProfile pistol = AmmoBallisticsResolver.resolve("base:bullets_9mm", 1, 15, 1.0, 0);
@@ -99,6 +96,13 @@ public class PvpDamageTests {
         check(near(PvpDamage.baseDamage(rifle, 1.0), 80.5, 0.1), "scale doubles");
         BallisticsConfig.pvpDamageScale = 1.0;
 
+        // server option PVPFirearmDamageModifier is read relative to vanilla's default 50
+        check(near(PvpDamage.serverFactor(50), 1.0, 1e-9), "PVPFirearmDamageModifier 50 = x1");
+        check(near(PvpDamage.serverFactor(100), 2.0, 1e-9), "PVPFirearmDamageModifier 100 = x2");
+        check(near(PvpDamage.serverFactor(3), 0.06, 1e-9), "PVPFirearmDamageModifier 3 = x0.06");
+        check(PvpDamage.serverFactor(0) == 0.0, "PVPFirearmDamageModifier 0 = no damage");
+        check(near(PvpDamage.serverFactor(Double.NaN), 1.0, 1e-9), "broken value falls back to the default");
+
         // hit areas
         check(near(PvpDamage.partMultiplier(HEAD, rifle), 2.35, 1e-9), "head 2.35");
         check(near(PvpDamage.partMultiplier(NECK, rifle), 1.7625, 1e-9), "neck 0.75 * head");
@@ -113,9 +117,6 @@ public class PvpDamageTests {
         check(near(PvpDamage.serverSpeedRatio(rifle, 0, false), 1.0, 1e-9), "no distance, full speed");
         check(near(PvpDamage.serverSpeedRatio(rifle, 100, false), Math.exp(-0.1), 1e-9), "5.56 at 100 m");
         check(near(PvpDamage.serverSpeedRatio(rifle, 100, true), 0.6 * Math.exp(-0.1), 1e-9), "pierced keeps 0.6");
-        BallisticsConfig.dragScale = 0.0;
-        check(near(PvpDamage.serverSpeedRatio(fullPower, 300, false), 1.0, 1e-9), "drag scale 0 = no loss");
-        BallisticsConfig.dragScale = 1.0;
         check(PvpDamage.serverSpeedRatio(buck, 1e6, false) >= 0.0, "never negative");
 
         // wounds: the overall health drops by exactly the model's value (vanilla shares, overflow always on)

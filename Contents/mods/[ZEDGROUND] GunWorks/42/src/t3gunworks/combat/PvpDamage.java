@@ -19,7 +19,9 @@ import zombie.network.ServerOptions;
  * calibre and the energy a round lost never mattered against players.
  *
  * With this model the overall health a wound takes is
- *   X = PvpDamageScale * sqrt(E0) * (v / v0) * damageMultiplier * part multiplier * (1 - armour) [* PVPFirearmDamageModifier]
+ *   X = PvpDamageScale * sqrt(E0) * (v / v0) * damageMultiplier * part multiplier * (1 - armour) [* PVPFirearmDamageModifier / 50]
+ * The server option is read relative to vanilla's default 50: vanilla multiplies its x15 roll by the raw value, so
+ * the default 50 means "normal" there; here 50 = x1, 100 = x2, 0 = no PvP bullet damage.
  * sqrt of the muzzle energy times the speed ratio is the square root of the energy left on arrival. The part
  * receives X / damageModifier(part), so after vanilla's weighting (and DamageOverflow for what an emptied part
  * cannot take) the overall health drops by exactly X.
@@ -89,7 +91,7 @@ public final class PvpDamage {
 
     /** Speed ratio a round keeps after dist metres of quadratic drag (dv/dx = -k*v), gravity ignored. */
     public static double serverSpeedRatio(BallisticProfile p, double dist, boolean pierced) {
-        double k = p.drag * BallisticsConfig.dragScale;
+        double k = p.drag;
         double r = Math.exp(-Math.max(0.0, k) * Math.max(0.0, dist));
         if (pierced) r *= PIERCED_SPEED_KEEP;
         return clamp01(r);
@@ -111,7 +113,7 @@ public final class PvpDamage {
         double part = partMultiplier(partIndex, c.profile);
         double defence = defence(c, partIndex);
         double armour = Math.min(1.0, Math.max(0.0, defence / 100.0)) * BallisticsConfig.pvpArmorReduction;
-        double server = GameServer.server ? ServerOptions.getInstance().pvpFirearmDamageModifier.getValue() : 1.0;
+        double server = GameServer.server ? serverFactor(ServerOptions.getInstance().pvpFirearmDamageModifier.getValue()) : 1.0;
         double overall = base * part * (1.0 - armour) * server;
         float damage = (float) (overall / share);
         c.applied = true;
@@ -123,6 +125,21 @@ public final class PvpDamage {
                 base, part, defence, armour, server, overall, damage, vanilla));
         }
         return damage;
+    }
+
+    /** Vanilla default of the server option PVPFirearmDamageModifier (ServerOptions, range 0..500). */
+    static final double VANILLA_PVP_FIREARM_MODIFIER = 50.0;
+    private static double loggedModifier = Double.NaN;
+
+    /** PVPFirearmDamageModifier as a multiplier of the model: 50 (the default) = 1.0. */
+    public static double serverFactor(double modifier) {
+        if (!Double.isFinite(modifier) || modifier < 0) modifier = VANILLA_PVP_FIREARM_MODIFIER;
+        double f = modifier / VANILLA_PVP_FIREARM_MODIFIER;
+        if (modifier != loggedModifier) {
+            loggedModifier = modifier;
+            Log.info(String.format("pvp model: server PVPFirearmDamageModifier=%.2f -> damage x%.2f (50 = x1)", modifier, f));
+        }
+        return f;
     }
 
     /** True while the current applyDamageFromWeapon call carries a model wound (DamageOverflow uses vanilla shares). */

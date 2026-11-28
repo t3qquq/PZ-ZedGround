@@ -5,7 +5,7 @@ import t3gunworks.V3;
 /**
  * Deterministic, allocation-free projectile integration in metric space.
  *
- *   gravity : du/dt = -g                       (g = 9.81 * sandbox GravityScale * profile gravityScale)
+ *   gravity : du/dt = -g                       (g = 9.81 * profile gravityScale)
  *   drag    : dv/dt = -k * |v| * v              (quadratic, k in 1/m; solved implicitly per step so it is
  *                                                unconditionally stable: v' = v / (1 + k |v| h))
  *   position: trapezoid of start/end velocity    (exact for constant gravity)

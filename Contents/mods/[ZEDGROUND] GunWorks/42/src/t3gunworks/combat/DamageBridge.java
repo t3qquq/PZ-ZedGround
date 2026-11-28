@@ -136,7 +136,7 @@ public final class DamageBridge {
         // per attack in pressedAttack, against vanilla's own closest target - which a projectile does not use -
         // and processHit no longer does, so it is rolled here for both paths.
         owner.setCriticalHit(Rand.Next(100) < owner.calculateCritChance(target));
-        if (BallisticsConfig.hitLocations && bodyPart >= 0) {
+        if (bodyPart >= 0) {
             targeted = VanillaCombat.processTargetedHit(weapon, owner, target, bodyPart);
         }
         if (targeted) part = bodyPart;
@@ -162,7 +162,7 @@ public final class DamageBridge {
         if (target.getSquare() != null && owner.getSquare() != null) {
             target.setCloseKilled(false);
             if (owner.isLocalPlayer() || owner.isNpc()) {
-                boolean exact = BallisticsConfig.hitLocations && bodyPartType >= 0 && target instanceof IsoPlayer;
+                boolean exact = bodyPartType >= 0 && target instanceof IsoPlayer;
                 if (exact) TargetedWound.begin(target, bodyPartType);
                 // Single player applies the wound right here (in multiplayer the server does, ServerHits).
                 boolean pvp = !GameClient.client && !GameServer.server && PvpDamage.appliesTo(target);
@@ -208,7 +208,7 @@ public final class DamageBridge {
                 // reads the packet; a vanilla server never gets them.
                 if (t3gunworks.network.BallisticsNetwork.serverConfirmed) {
                     TargetedWound.markBallistic(hit);
-                    if (BallisticsConfig.hitLocations && target instanceof IsoPlayer) {
+                    if (target instanceof IsoPlayer) {
                         TargetedWound.encode(hit, bodyPartType);
                     } else if (zombie != null && bodyPartType >= 0 && ImpactEvents.zombiePartEncodingRequested()) {
                         TargetedWound.encode(hit, bodyPartType);

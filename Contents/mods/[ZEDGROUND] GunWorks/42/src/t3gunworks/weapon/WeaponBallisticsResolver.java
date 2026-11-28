@@ -83,7 +83,7 @@ public final class WeaponBallisticsResolver {
     public static double maxDistance(HandWeapon w, BallisticProfile p, boolean vanillaRangeOnly) {
         double vanilla = Math.max(1.0, w.getMaxRange());
         if (vanillaRangeOnly) return vanilla + 1.0; // vanilla rejects beyond MaxRange + 5; keep slack for movement during flight
-        double d = p.maxRange > 0 ? p.maxRange : vanilla * BallisticsConfig.maxDistanceMultiplier;
+        double d = p.maxRange > 0 ? p.maxRange : vanilla * BallisticsConfig.MAX_DISTANCE_MULTIPLIER;
         return Math.min(d, BallisticsConfig.maxDistanceCap);
     }
 

@@ -103,7 +103,7 @@ public final class BallisticsManager {
             if (p.isRangedWeaponEmpty() || p.isDoShove() || p.isPerformingShoveAnimation()) return false;
             if (p.getVehicle() != null) return false;
             boolean viewpoint = ViewpointBridge.controls(p);
-            return viewpoint || BallisticsConfig.useInIsoView;
+            return viewpoint; // no isometric ballistics: ZEDGROUND is played through Viewpoint
         } catch (RuntimeException e) {
             Log.errorOnce("deciding whether an attack is ballistic (vanilla firing used)", e);
             return false;
@@ -151,8 +151,8 @@ public final class BallisticsManager {
         BallisticProfile prof = WeaponBallisticsResolver.resolve(w);
         double maxDist = WeaponBallisticsResolver.maxDistance(w, prof, BallisticsNetwork.vanillaRangeOnly());
         double v0 = prof.muzzleVelocity * BallisticsConfig.velocityScale;
-        double g = BallisticsConfig.GRAVITY * BallisticsConfig.gravityScale * prof.gravityScale;
-        double k = prof.drag * BallisticsConfig.dragScale;
+        double g = BallisticsConfig.GRAVITY * prof.gravityScale;
+        double k = prof.drag;
         ShotGroup grp = pool.obtainGroup();
         grp.seq = ++shotSeq;
         grp.shooter = p;
@@ -199,7 +199,7 @@ public final class BallisticsManager {
 
         int pellets = prof.pelletCount;
         double coneRad = Math.toRadians(prof.pelletSpreadDeg);
-        double lifetime = prof.lifetime > 0 ? prof.lifetime : BallisticsConfig.projectileLifetime;
+        double lifetime = prof.lifetime > 0 ? prof.lifetime : BallisticsConfig.PROJECTILE_LIFETIME;
         for (int i = 0; i < pellets && active.size() < MAX_ACTIVE; i++) {
             BallisticProjectile pr = pool.obtain();
             tmp.set(dir);

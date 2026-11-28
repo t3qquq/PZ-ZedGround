@@ -25,24 +25,14 @@ public final class BallisticsConfig {
 
     // ---- gameplay (sandbox; defaults used until the sandbox is available) ----
     public static volatile boolean enabled = true;
-    public static volatile boolean useInIsoView = false;
-    public static volatile double gravityScale = 1.0;
     public static volatile double velocityScale = 0.4;
-    public static volatile double dragScale = 1.0;
     public static volatile double damageFalloff = 0.5;
-    public static volatile double projectileLifetime = 3.0;
-    public static volatile double maxDistanceMultiplier = 3.0;
     public static volatile double maxDistanceCap = 200.0;
     public static volatile boolean penetration = true;
-    public static volatile boolean hitLocations = true;
+    /** Zero distance in metres; no sandbox option, only an ADS/scope mod sets it (BallisticsAPI.setCurrentZero). */
     public static volatile double zeroDistance = 0.0;
     public static volatile double spreadScale = 1.0;
     public static volatile boolean serverValidation = true;
-    public static volatile boolean furnitureCollision = true;
-    /** Bullet damage an emptied body part cannot take any more still counts (combat.DamageOverflow). */
-    public static volatile boolean overflowDamage = true;
-    /** Share of a head wound that counts against the overall health (vanilla 0.6). */
-    public static volatile double headDamageShare = 1.0;
     /** PvP damage model: player wounds from the round's energy (combat.PvpDamage) instead of vanilla's weapon roll. */
     public static volatile boolean pvpDamageModel = true;
     /** Overall health per sqrt(joule) of the energy a round still has (5.56 at the muzzle: about 40). */
@@ -55,12 +45,8 @@ public final class BallisticsConfig {
     public static volatile double pvpArmorReduction = 0.5;
     /** Rounds stopping in cover or the ground make a noise zombies hear (effects.ImpactNoise). */
     public static volatile boolean impactNoise = true;
-    /** Multiplies the hearing radius of impact noises (9mm: 6 tiles at 1.0). */
-    public static volatile double impactNoiseScale = 1.0;
     /** Crack / whizz of rounds passing close to the local player (effects.NearMiss). */
     public static volatile boolean nearMiss = true;
-    /** Volume of the near-miss sounds. */
-    public static volatile double nearMissVolume = 1.0;
     /** Server-wide switch for the shot / wound / network log lines (same output as the verbose + network switches). */
     public static volatile boolean debugLog = true;
 
@@ -70,19 +56,14 @@ public final class BallisticsConfig {
     public static volatile double swayAimingL0 = 2.0, swayAimingL10 = 0.35;
     /** Recoil multiplier at Aiming 0 and 10 (ADS has none). */
     public static volatile double recoilAimingL0 = 1.8, recoilAimingL10 = 0.8;
-    /** Sideways kick multiplier reached after recoilRampTime seconds of a held burst. */
-    public static volatile double recoilRampMax = 1.7, recoilRampTime = 1.5;
     /** Share of the sway steady aim removes at Aiming 0 and 10 (ADS: 0.88 for everyone). */
     public static volatile double steadyCutL0 = 0.70, steadyCutL10 = 0.92;
     /** Breath hold seconds = base + perFitness * Fitness; refill seconds = base - perFitness * Fitness. */
     public static volatile double steadyHoldBase = 2.0, steadyHoldPerFitness = 0.3;
     public static volatile double steadyRefillBase = 6.0, steadyRefillPerFitness = 0.2;
-    /** Random dispersion kept on top of ADS's simulated hold while the sights are up (was 0.5). */
-    public static volatile double adsSpreadScale = 0.0;
     /** ADS handling, written over every player's ADS settings. */
-    public static volatile boolean adsInertia = true, adsRest = true, adsHideCrosshair = true, adsThirdPerson = true,
-        adsEyeBox = true, adsWeaponCollision = true;
-    public static volatile double adsRaiseSpeed = 1.0, adsSteadyZoom = 1.2, adsScopeZoom = 1.5;
+    public static volatile boolean adsInertia = true, adsEyeBox = true, adsWeaponCollision = true;
+    public static volatile double adsScopeZoom = 1.5;
 
     // ---- local developer switches ----
     public static volatile boolean debugTrajectories = false;
@@ -94,6 +75,18 @@ public final class BallisticsConfig {
     public static volatile int tracerEvery = 0;
     public static volatile double debugLifetime = 4.0;
 
+    /** Settled design values: they used to be sandbox options and nobody tunes them. */
+    public static final double PROJECTILE_LIFETIME = 3.0;       // s, a round without its own lifetime is removed after this
+    public static final double MAX_DISTANCE_MULTIPLIER = 3.0;   // flight distance = weapon range x this (pistol 15 -> 45 m)
+    public static final double HEAD_DAMAGE_SHARE = 1.0;         // share of a head wound that counts against overall health (vanilla 0.6)
+    public static final double IMPACT_NOISE_SCALE = 1.0;        // multiplies the hearing radius of impact noises (9mm: 6 tiles)
+    public static final double NEAR_MISS_VOLUME = 1.0;          // volume of the crack / whizz
+    public static final double RECOIL_RAMP_MAX = 1.7;           // sideways kick multiplier reached after RECOIL_RAMP_TIME s of a held burst
+    public static final double RECOIL_RAMP_TIME = 1.5;
+    public static final double ADS_SPREAD_SCALE = 0.0;          // random dispersion on top of ADS's simulated hold (0: the hold decides)
+    public static final double ADS_RAISE_SPEED = 1.0;
+    public static final double ADS_STEADY_ZOOM = 1.2;           // zoom while holding the breath with iron sights / red dots
+
     /** Physical constants that are not worth a setting. */
     public static final double GRAVITY = 9.81;           // m/s^2
     public static final double MIN_SPEED = 40.0;         // m/s, below this (or 25% of muzzle speed) a round is spent
@@ -102,15 +95,11 @@ public final class BallisticsConfig {
     public static final double WINDOW_VELOCITY_KEEP = 0.85;
 
     private static final String[] SANDBOX_KEYS = {
-        "Enabled", "UseInIsoView", "GravityScale", "VelocityScale", "DragScale", "DamageFalloff",
-        "ProjectileLifetime", "MaxDistanceMultiplier", "MaxDistanceCap", "Penetration", "HitLocations",
-        "ZeroDistance", "SpreadScale", "ServerValidation", "FurnitureCollision", "OverflowDamage",
-        "HeadDamageShare", "PvpDamageModel", "PvpDamageScale", "PvpHeadMultiplier", "PvpRifleBodyMultiplier",
-        "PvpArmorReduction", "DebugLog", "ImpactNoise", "ImpactNoiseScale", "NearMiss", "NearMissVolume",
-        "Gunplay", "SwayAimingL0", "SwayAimingL10", "RecoilAimingL0", "RecoilAimingL10", "RecoilRampMax",
-        "RecoilRampTime", "SteadyCutL0", "SteadyCutL10", "SteadyHoldBase", "SteadyHoldPerFitness",
-        "SteadyRefillBase", "SteadyRefillPerFitness", "AdsSpreadScale", "AdsInertia", "AdsRaiseSpeed", "AdsRest",
-        "AdsHideCrosshair", "AdsThirdPerson", "AdsEyeBox", "AdsSteadyZoom", "AdsScopeZoom", "AdsWeaponCollision"
+        "Enabled", "VelocityScale", "DamageFalloff", "MaxDistanceCap", "Penetration", "SpreadScale",
+        "ServerValidation", "PvpDamageModel", "PvpDamageScale", "PvpHeadMultiplier", "PvpRifleBodyMultiplier", "PvpArmorReduction",
+        "DebugLog", "ImpactNoise", "NearMiss", "Gunplay", "SwayAimingL0", "SwayAimingL10",
+        "RecoilAimingL0", "RecoilAimingL10", "SteadyCutL0", "SteadyCutL10", "SteadyHoldBase", "SteadyHoldPerFitness",
+        "SteadyRefillBase", "SteadyRefillPerFitness", "AdsInertia", "AdsEyeBox", "AdsScopeZoom", "AdsWeaponCollision"
     };
     private static boolean sandboxWarned;
 
@@ -120,22 +109,12 @@ public final class BallisticsConfig {
             SandboxOptions so = SandboxOptions.instance;
             if (so == null) return;
             enabled = bool(so, "Enabled", enabled);
-            useInIsoView = bool(so, "UseInIsoView", useInIsoView);
-            gravityScale = num(so, "GravityScale", gravityScale, 0, 10);
             velocityScale = num(so, "VelocityScale", velocityScale, 0.05, 3);
-            dragScale = num(so, "DragScale", dragScale, 0, 10);
             damageFalloff = num(so, "DamageFalloff", damageFalloff, 0, 1);
-            projectileLifetime = num(so, "ProjectileLifetime", projectileLifetime, 0.2, 20);
-            maxDistanceMultiplier = num(so, "MaxDistanceMultiplier", maxDistanceMultiplier, 1, 20);
             maxDistanceCap = num(so, "MaxDistanceCap", maxDistanceCap, 10, 1000);
             penetration = bool(so, "Penetration", penetration);
-            hitLocations = bool(so, "HitLocations", hitLocations);
-            zeroDistance = num(so, "ZeroDistance", zeroDistance, 0, 1000);
             spreadScale = num(so, "SpreadScale", spreadScale, 0, 10);
             serverValidation = bool(so, "ServerValidation", serverValidation);
-            furnitureCollision = bool(so, "FurnitureCollision", furnitureCollision);
-            overflowDamage = bool(so, "OverflowDamage", overflowDamage);
-            headDamageShare = num(so, "HeadDamageShare", headDamageShare, 0.1, 2);
             pvpDamageModel = bool(so, "PvpDamageModel", pvpDamageModel);
             pvpDamageScale = num(so, "PvpDamageScale", pvpDamageScale, 0.1, 5);
             pvpHeadMultiplier = num(so, "PvpHeadMultiplier", pvpHeadMultiplier, 1, 5);
@@ -143,30 +122,20 @@ public final class BallisticsConfig {
             pvpArmorReduction = num(so, "PvpArmorReduction", pvpArmorReduction, 0, 1);
             debugLog = bool(so, "DebugLog", debugLog);
             impactNoise = bool(so, "ImpactNoise", impactNoise);
-            impactNoiseScale = num(so, "ImpactNoiseScale", impactNoiseScale, 0.25, 3);
             nearMiss = bool(so, "NearMiss", nearMiss);
-            nearMissVolume = num(so, "NearMissVolume", nearMissVolume, 0, 2);
             gunplay = bool(so, "Gunplay", gunplay);
             swayAimingL0 = num(so, "SwayAimingL0", swayAimingL0, 0, 6);
             swayAimingL10 = num(so, "SwayAimingL10", swayAimingL10, 0, 6);
             recoilAimingL0 = num(so, "RecoilAimingL0", recoilAimingL0, 0, 5);
             recoilAimingL10 = num(so, "RecoilAimingL10", recoilAimingL10, 0, 5);
-            recoilRampMax = num(so, "RecoilRampMax", recoilRampMax, 1, 4);
-            recoilRampTime = num(so, "RecoilRampTime", recoilRampTime, 0, 5);
             steadyCutL0 = num(so, "SteadyCutL0", steadyCutL0, 0, 1);
             steadyCutL10 = num(so, "SteadyCutL10", steadyCutL10, 0, 1);
             steadyHoldBase = num(so, "SteadyHoldBase", steadyHoldBase, 0.5, 15);
             steadyHoldPerFitness = num(so, "SteadyHoldPerFitness", steadyHoldPerFitness, 0, 2);
             steadyRefillBase = num(so, "SteadyRefillBase", steadyRefillBase, 0.5, 30);
             steadyRefillPerFitness = num(so, "SteadyRefillPerFitness", steadyRefillPerFitness, 0, 2);
-            adsSpreadScale = num(so, "AdsSpreadScale", adsSpreadScale, 0, 1);
             adsInertia = bool(so, "AdsInertia", adsInertia);
-            adsRaiseSpeed = num(so, "AdsRaiseSpeed", adsRaiseSpeed, 0.5, 2);
-            adsRest = bool(so, "AdsRest", adsRest);
-            adsHideCrosshair = bool(so, "AdsHideCrosshair", adsHideCrosshair);
-            adsThirdPerson = bool(so, "AdsThirdPerson", adsThirdPerson);
             adsEyeBox = bool(so, "AdsEyeBox", adsEyeBox);
-            adsSteadyZoom = num(so, "AdsSteadyZoom", adsSteadyZoom, 1, 1.5);
             adsScopeZoom = num(so, "AdsScopeZoom", adsScopeZoom, 1, 2.5);
             adsWeaponCollision = bool(so, "AdsWeaponCollision", adsWeaponCollision);
         } catch (Throwable t) {
@@ -267,21 +236,17 @@ public final class BallisticsConfig {
     }
 
     public static String describe() {
-        return "enabled=" + enabled + " iso=" + useInIsoView + " gravity=" + gravityScale + " velocity=" + velocityScale
-            + " drag=" + dragScale + " falloff=" + damageFalloff + " lifetime=" + projectileLifetime
-            + " maxDist=" + maxDistanceMultiplier + "x/cap " + maxDistanceCap + " penetration=" + penetration
-            + " hitLocations=" + hitLocations + " zero=" + zeroDistance + " spread=" + spreadScale
-            + " serverValidation=" + serverValidation + " furniture=" + furnitureCollision
-            + " overflow=" + overflowDamage + " headShare=" + headDamageShare
+        return "enabled=" + enabled + " velocity=" + velocityScale
+            + " falloff=" + damageFalloff + " maxDistCap=" + maxDistanceCap + " penetration=" + penetration
+            + " zero=" + zeroDistance + " spread=" + spreadScale + " serverValidation=" + serverValidation
             + " pvpModel=" + pvpDamageModel + " pvpScale=" + pvpDamageScale + " pvpHead=" + pvpHeadMultiplier
             + " pvpRifleBody=" + pvpRifleBodyMultiplier + " pvpArmor=" + pvpArmorReduction + " debugLog=" + debugLog
-            + " impactNoise=" + impactNoise + "x" + impactNoiseScale + " nearMiss=" + nearMiss + " vol " + nearMissVolume
+            + " impactNoise=" + impactNoise + " nearMiss=" + nearMiss
             + " gunplay=" + gunplay + " sway L0/L10=" + swayAimingL0 + "/" + swayAimingL10
-            + " recoil L0/L10=" + recoilAimingL0 + "/" + recoilAimingL10 + " ramp=" + recoilRampMax + "@" + recoilRampTime + "s"
+            + " recoil L0/L10=" + recoilAimingL0 + "/" + recoilAimingL10
             + " steadyCut=" + steadyCutL0 + "/" + steadyCutL10 + " hold=" + steadyHoldBase + "+" + steadyHoldPerFitness + "*fit"
-            + " refill=" + steadyRefillBase + "-" + steadyRefillPerFitness + "*fit adsSpread=" + adsSpreadScale
-            + " adsInertia=" + adsInertia + " raise=" + adsRaiseSpeed + " rest=" + adsRest + " hideCrosshair=" + adsHideCrosshair
-            + " thirdAds=" + adsThirdPerson + " eyeBox=" + adsEyeBox + " steadyZoom=" + adsSteadyZoom + " scopeZoom=" + adsScopeZoom
+            + " refill=" + steadyRefillBase + "-" + steadyRefillPerFitness + "*fit"
+            + " adsInertia=" + adsInertia + " eyeBox=" + adsEyeBox + " scopeZoom=" + adsScopeZoom
             + " weaponCollision=" + adsWeaponCollision;
     }
 

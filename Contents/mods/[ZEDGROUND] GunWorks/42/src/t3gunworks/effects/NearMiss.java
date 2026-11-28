@@ -63,7 +63,7 @@ public final class NearMiss {
             double speed, energy;
             boolean pellet;
             if (prof != null) {
-                speed = BulletSoundMath.speedAfter(prof.muzzleVelocity, prof.drag * BallisticsConfig.dragScale, PASS.along);
+                speed = BulletSoundMath.speedAfter(prof.muzzleVelocity, prof.drag, PASS.along);
                 energy = prof.energy(speed);
                 pellet = prof.pelletCount > 1;
             } else {
@@ -117,7 +117,7 @@ public final class NearMiss {
         if (!THROTTLE.allow(now, pellet)) { throttled++; return; }
         int kind = BulletSoundMath.soundKind(realSpeed, energyJ);
         String name = BulletSoundMath.SOUND_NAMES[kind];
-        float vol = (float) BulletSoundMath.volume(BallisticsConfig.nearMissVolume, pass.distance);
+        float vol = (float) BulletSoundMath.volume(BallisticsConfig.NEAR_MISS_VOLUME, pass.distance);
         if (vol <= 0.001f) return;
         BaseSoundEmitter em = IsoWorld.instance.getFreeEmitter((float) pass.x, (float) pass.y, (float) BallisticsUnits.metersToLevels(pass.u));
         if (em == null) {
@@ -169,6 +169,6 @@ public final class NearMiss {
 
     public static String stats() {
         return "near miss: played=" + played + " throttled=" + throttled + " rejected=" + rejected
-            + " on=" + BallisticsConfig.nearMiss + " volume=" + BallisticsConfig.nearMissVolume;
+            + " on=" + BallisticsConfig.nearMiss;
     }
 }

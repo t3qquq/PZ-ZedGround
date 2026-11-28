@@ -89,8 +89,8 @@ public final class Gunplay {
         if (lastShot == 0 || now - lastShot > BURST_GAP_NS) burstStart = now;
         lastShot = now;
         if (!BallisticsConfig.gunplay) return 1.0F;
-        double t = BallisticsConfig.recoilRampTime > 0 ? Math.min(1.0, (now - burstStart) / 1e9 / BallisticsConfig.recoilRampTime) : 1.0;
-        return (float) lerp(1.0, BallisticsConfig.recoilRampMax, t);
+        double t = BallisticsConfig.RECOIL_RAMP_TIME > 0 ? Math.min(1.0, (now - burstStart) / 1e9 / BallisticsConfig.RECOIL_RAMP_TIME) : 1.0;
+        return (float) lerp(1.0, BallisticsConfig.RECOIL_RAMP_MAX, t);
     }
 
     static double burstSeconds() { return (lastShot - burstStart) / 1e9; }
@@ -105,12 +105,12 @@ public final class Gunplay {
         s.steady = true;
         s.hipSpread = false;
         s.inertia = BallisticsConfig.adsInertia;
-        s.speedMul = (float) BallisticsConfig.adsRaiseSpeed;
-        s.rest = BallisticsConfig.adsRest;
-        s.hideCrosshair = BallisticsConfig.adsHideCrosshair;
-        s.thirdAds = BallisticsConfig.adsThirdPerson;
+        s.speedMul = (float) BallisticsConfig.ADS_RAISE_SPEED;
+        s.rest = true;
+        s.hideCrosshair = true;
+        s.thirdAds = true;
         s.eyeBox = BallisticsConfig.adsEyeBox;
-        s.steadyZoom = (float) BallisticsConfig.adsSteadyZoom;
+        s.steadyZoom = (float) BallisticsConfig.ADS_STEADY_ZOOM;
         s.zoomMul = (float) BallisticsConfig.adsScopeZoom;
         Presence.Config c = Presence.C;
         if (c != null && c.enabled != BallisticsConfig.adsWeaponCollision) {

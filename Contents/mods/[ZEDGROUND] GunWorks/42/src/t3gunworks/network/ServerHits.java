@@ -241,10 +241,8 @@ public final class ServerHits {
     public static void processEnter(Object hit, Object target) {
         if (!packetBallistic) return;
         if (!(target instanceof IsoPlayer p) || p instanceof IsoAnimal) return;
-        if (BallisticsConfig.hitLocations) {
-            int type = TargetedWound.partOf(rawOf(hit));
-            if (type >= 0) TargetedWound.begin((IsoGameCharacter) p, type);
-        }
+        int type = TargetedWound.partOf(rawOf(hit));
+        if (type >= 0) TargetedWound.begin((IsoGameCharacter) p, type);
         if (PvpDamage.appliesTo(p) && packetWeapon != null && packetWeapon.isAimedFirearm()) {
             PvpDamage.beginServer(packetShooter, p, WeaponBallisticsResolver.resolve(packetWeapon), pierced(hit));
         }

@@ -32,7 +32,7 @@ import zombie.network.GameServer;
  * player attacker), the game itself in single player.
  *
  * A PvP model wound (PvpDamage) always overflows and uses vanilla's part shares: its part damage is already the
- * wanted overall loss divided by the share, so OverflowDamage and HeadDamageShare do not apply to it.
+ * wanted overall loss divided by the share, so HEAD_DAMAGE_SHARE does not apply to it.
  */
 public final class DamageOverflow {
     private static final int BULLET = 6;
@@ -55,8 +55,6 @@ public final class DamageOverflow {
         p.active = false;
         if (damageType != BULLET || !(bodyDamage instanceof BodyDamage bd)) return;
         boolean pvp = PvpDamage.appliedFor(bodyDamage);
-        boolean changes = pvp || BallisticsConfig.overflowDamage || share(partIndex, true) > share(partIndex, false);
-        if (!changes && !BallisticsConfig.logVerbose()) return;
         BodyPart part = partOf(bd, partIndex);
         if (part == null || !(damage > 0f)) return;
         p.active = true;
@@ -79,7 +77,7 @@ public final class DamageOverflow {
         float absorbed = Math.min(p.damage, Math.max(0f, p.healthBefore));
         float overflow = Math.max(0f, p.damage - Math.max(0f, p.healthBefore));
         float extra = absorbed * Math.max(0f, realShare - vanillaShare);
-        if (p.pvp || BallisticsConfig.overflowDamage) extra += overflow * realShare;
+        extra += overflow * realShare;
         if (!(extra > 0.0001f)) {
             logWound(bd, p, vanillaShare, realShare, overflow, 0f, 0f);
             return;
@@ -124,7 +122,7 @@ public final class DamageOverflow {
 
     /** How much of a part's lost health counts against the overall health. */
     static float share(int partIndex, boolean withSettings) {
-        if (withSettings && partIndex == BodyPartType.ToIndex(BodyPartType.Head)) return (float) BallisticsConfig.headDamageShare;
+        if (withSettings && partIndex == BodyPartType.ToIndex(BodyPartType.Head)) return (float) BallisticsConfig.HEAD_DAMAGE_SHARE;
         return BodyPartType.getDamageModifyer(partIndex);
     }
 
