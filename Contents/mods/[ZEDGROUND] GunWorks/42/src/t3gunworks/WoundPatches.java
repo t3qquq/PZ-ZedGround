@@ -13,9 +13,9 @@ import me.zed_0xff.zombie_buddy.Patch;
  *       - part, damage, damage type (6 = bullet), pain; bullet damage overflow (combat.DamageOverflow)
  *   zombie.network.fields.hit.Hit.roll(IsoGameCharacter, IsoGameCharacter, HandWeapon)
  *       - the server recomputes the hit's head value here (42.21: WeaponHit.process / isHitHead / isHitLegs)
- *   zombie.characters.IsoGameCharacter.getBodyPartClothingDefense(Integer, boolean, boolean)
- *       - part, bite, bullet; read by DamageFromWeapon as a chance to block the whole round. A PvP model wound
- *         (combat.PvpDamage) gets 0 here and uses the defence as a fixed reduction instead
+ *   zombie.characters.IsoGameCharacter.addHoleFromZombieAttacks(BloodBodyPartType, boolean)
+ *       - DamageFromWeapon calls it (scratch = false) right after the part's bullet defence stopped the round:
+ *         impact damage and the ZEDGROUND helmet break roll of combat.PvpDamage; skipped for those helmets
  */
 public final class WoundPatches {
 
@@ -63,12 +63,11 @@ public final class WoundPatches {
         }
     }
 
-    @Patch(className = "zombie.characters.IsoGameCharacter", methodName = "getBodyPartClothingDefense")
-    public static class ClothingDefense {
-        @Patch.OnExit
-        public static void exit(@Patch.This Object self, @Patch.Argument(2) boolean bullet,
-                                @Patch.Return(readOnly = false) float defence) {
-            defence = Hooks.clothingDefence(self, bullet, defence);
+    @Patch(className = "zombie.characters.IsoGameCharacter", methodName = "addHoleFromZombieAttacks")
+    public static class BulletStopped {
+        @Patch.OnEnter(skipOn = true)
+        public static boolean enter(@Patch.This Object self, @Patch.Argument(0) Object part, @Patch.Argument(1) boolean scratch) {
+            return Hooks.bulletStopped(self, part, scratch);
         }
     }
 

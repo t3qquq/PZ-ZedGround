@@ -72,16 +72,6 @@ option GunWorks.PvpDamageModel
     translation = GunWorks_PvpDamageModel,
 }
 
-option GunWorks.PvpDamageScale
-{
-    type = double,
-    min = 0.1,
-    max = 5.0,
-    default = 1.0,
-    page = GunWorks,
-    translation = GunWorks_PvpDamageScale,
-}
-
 option GunWorks.PvpHeadMultiplier
 {
     type = double,
@@ -102,14 +92,74 @@ option GunWorks.PvpRifleBodyMultiplier
     translation = GunWorks_PvpRifleBodyMultiplier,
 }
 
-option GunWorks.PvpArmorReduction
+option GunWorks.PvpImpactL1
 {
     type = double,
     min = 0.0,
     max = 1.0,
-    default = 0.5,
-    page = GunWorks,
-    translation = GunWorks_PvpArmorReduction,
+    default = 0.45,
+    page = GunWorksWip,
+    translation = GunWorks_PvpImpactL1,
+}
+
+option GunWorks.PvpImpactL2
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.3,
+    page = GunWorksWip,
+    translation = GunWorks_PvpImpactL2,
+}
+
+option GunWorks.PvpImpactL3
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.15,
+    page = GunWorksWip,
+    translation = GunWorks_PvpImpactL3,
+}
+
+option GunWorks.PvpImpactOther
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.45,
+    page = GunWorksWip,
+    translation = GunWorks_PvpImpactOther,
+}
+
+option GunWorks.HelmetBreakL1
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.9,
+    page = GunWorksWip,
+    translation = GunWorks_HelmetBreakL1,
+}
+
+option GunWorks.HelmetBreakL2
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.6,
+    page = GunWorksWip,
+    translation = GunWorks_HelmetBreakL2,
+}
+
+option GunWorks.HelmetBreakL3
+{
+    type = double,
+    min = 0.0,
+    max = 1.0,
+    default = 0.33,
+    page = GunWorksWip,
+    translation = GunWorks_HelmetBreakL3,
 }
 
 option GunWorks.DebugLog

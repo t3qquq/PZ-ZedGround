@@ -4,6 +4,7 @@ module Base
     /* [ZEDGROUND] Armor Pack - vests
        Lv1 BulletproofVest_Lynx / Lv2 HighMobilityKit / Lv3 AssaultKit: Lynx Pack (TTAJ1bl4).
        Desert and camo textures made for ZEDGROUND. Run/Combat speed unified to 0.98.
+       Scratch/Bite defence 100 (original 80/60): new armour always stops zombie attacks; holes the vanilla way.
        Lv2/Lv3 body locations ported from KATTAJ1 Clothes Core as ZedArmor:*. */
 
     item BulletproofVest_Lynx-Green
@@ -17,8 +18,8 @@ module Base
         BloodLocation = ShirtNoSleeves,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,
@@ -37,8 +38,8 @@ module Base
         BloodLocation = ShirtNoSleeves,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,
@@ -57,8 +58,8 @@ module Base
         BloodLocation = ShirtNoSleeves; Neck; Groin,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,
@@ -78,8 +79,8 @@ module Base
         BloodLocation = ShirtNoSleeves; Neck; Groin,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,
@@ -99,8 +100,8 @@ module Base
         BloodLocation = Shirt; Neck; Groin,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,
@@ -120,8 +121,8 @@ module Base
         BloodLocation = Shirt; Neck; Groin,
         RunSpeedModifier = 0.98,
         CombatSpeedModifier = 0.98,
-        ScratchDefense = 80,
-        BiteDefense = 60,
+        ScratchDefense = 100,
+        BiteDefense = 100,
         BulletDefense = 100,
         Insulation = 0.6,
         WindResistance = 0.35,

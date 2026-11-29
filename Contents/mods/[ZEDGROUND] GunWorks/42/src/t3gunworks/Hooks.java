@@ -143,7 +143,9 @@ public final class Hooks {
 
     public static int woundPart(Object bodyDamage, int part) {
         try {
-            return t3gunworks.combat.TargetedWound.resolve(bodyDamage, part);
+            int resolved = t3gunworks.combat.TargetedWound.resolve(bodyDamage, part);
+            t3gunworks.combat.PvpDamage.aboutToWound(bodyDamage, resolved);
+            return resolved;
         } catch (Throwable t) {
             Log.errorOnce("woundPart", t);
             return part;
@@ -161,12 +163,13 @@ public final class Hooks {
         }
     }
 
-    public static float clothingDefence(Object character, boolean bullet, float defence) {
+    /** addHoleFromZombieAttacks entry: true skips vanilla's hole roll (a ZEDGROUND helmet stopped a round). */
+    public static boolean bulletStopped(Object character, Object part, boolean scratch) {
         try {
-            return t3gunworks.combat.PvpDamage.clothingDefence(character, bullet, defence);
+            return t3gunworks.combat.PvpDamage.blocked(character, part, scratch);
         } catch (Throwable t) {
-            Log.errorOnce("clothingDefence", t);
-            return defence;
+            Log.errorOnce("bulletStopped", t);
+            return false;
         }
     }
 

@@ -1,12 +1,15 @@
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 
+import t3gunworks.combat.ArmorLevels;
 import t3gunworks.combat.DamageOverflow;
 import t3gunworks.combat.PvpDamage;
+import t3gunworks.combat.PvpLog;
 import t3gunworks.config.BallisticsConfig;
 import t3gunworks.network.ServerHits;
 import t3gunworks.weapon.AmmoBallisticsResolver;
 import t3gunworks.weapon.BallisticProfile;
+import zombie.characterTextures.BloodBodyPartType;
 import zombie.characters.BodyDamage.BodyDamage;
 import zombie.characters.BodyDamage.BodyPart;
 import zombie.characters.BodyDamage.BodyPartType;
@@ -76,10 +79,9 @@ public class PvpDamageTests {
         BallisticsConfig.debugLog = false;
         BallisticsConfig.verbose = false;
         BallisticsConfig.pvpDamageModel = true;
-        BallisticsConfig.pvpDamageScale = 1.0;
         BallisticsConfig.pvpHeadMultiplier = 2.35;
         BallisticsConfig.pvpRifleBodyMultiplier = 1.3;
-        BallisticsConfig.pvpArmorReduction = 0.0; // a bare test player has no clothing to read
+        PvpLog.fileEnabled = false; // no game file system here
 
         BallisticProfile rifle = AmmoBallisticsResolver.resolve("base:bullets_556", 1, 30, 1.6, 0);
         BallisticProfile pistol = AmmoBallisticsResolver.resolve("base:bullets_9mm", 1, 15, 1.0, 0);
@@ -92,9 +94,6 @@ public class PvpDamageTests {
         check(near(PvpDamage.baseDamage(fullPower, 1.0), 58.7, 0.1), ".308 base 58.7");
         check(near(PvpDamage.baseDamage(buck, 1.0), 16.7, 0.1), "buckshot pellet 16.7");
         check(near(PvpDamage.baseDamage(rifle, 0.5), 20.1, 0.1), "half speed halves the damage");
-        BallisticsConfig.pvpDamageScale = 2.0;
-        check(near(PvpDamage.baseDamage(rifle, 1.0), 80.5, 0.1), "scale doubles");
-        BallisticsConfig.pvpDamageScale = 1.0;
 
         // server option PVPFirearmDamageModifier is read relative to vanilla's default 50
         check(near(PvpDamage.serverFactor(50), 1.0, 1e-9), "PVPFirearmDamageModifier 50 = x1");
@@ -125,6 +124,9 @@ public class PvpDamageTests {
         PvpDamage.begin(victim, rifle, 1.0);
         check(near(shot(bd, CHEST, 50f), 100 - 44.2, 0.1), "5.56 chest takes 44.2, got " + bd.getOverallBodyHealth());
         PvpDamage.end();
+        String line = PvpLog.lastLine();
+        check(line != null && line.contains("result=PIERCED") && line.contains("part=Torso_Upper") && line.contains("wound=44.")
+            && line.contains("ammo=intermediate rifle"), "pvp log line of a wound: " + line);
 
         bd = body(victim);
         PvpDamage.begin(victim, rifle, 1.0);
@@ -156,13 +158,51 @@ public class PvpDamageTests {
         PvpDamage.end();
         BallisticsConfig.pvpDamageModel = true;
 
-        // vanilla's chance to block the round is off only for the marked victim's bullet defence
+        // armour stopping a round: only the marked victim's bullet block (scratch = false) counts
+        check(!PvpDamage.blocked(victim, BloodBodyPartType.Torso_Upper, false), "not marked: vanilla hole roll");
         PvpDamage.begin(victim, rifle, 1.0);
-        check(PvpDamage.clothingDefence(victim, true, 100f) == 0f, "marked victim: no block chance");
-        check(PvpDamage.clothingDefence(victim, false, 100f) == 100f, "bite/blade defence unchanged");
-        check(PvpDamage.clothingDefence(other, true, 100f) == 100f, "other characters unchanged");
+        check(!PvpDamage.blocked(victim, BloodBodyPartType.Torso_Upper, true), "zombie scratch hole roll untouched");
+        check(!PvpDamage.blocked(other, BloodBodyPartType.Torso_Upper, false), "other characters untouched");
+        check(!PvpDamage.blocked(victim, "Torso_Upper", false), "not a body part");
         PvpDamage.end();
-        check(PvpDamage.clothingDefence(victim, true, 100f) == 100f, "after end unchanged");
+
+        // armour levels of the ZEDGROUND Armor Pack (every colour / strap / visor variant)
+        String[][] levels = {
+            {"Military_Helmet_Patriot-Green", "HELMET", "1"}, {"Military_Helmet_Patriot-Desert_NoBelts", "HELMET", "1"},
+            {"Military_Helmet_Defender-Desert", "HELMET", "2"}, {"Military_Helmet_Defender-Green_NoBelts", "HELMET", "2"},
+            {"Helmet_RysT_Lynx_UP-Green", "HELMET", "3"}, {"Helmet_RysT_Lynx_DOWN-Desert", "HELMET", "3"},
+            {"BulletproofVest_Lynx-Green", "VEST", "1"}, {"BulletproofVest_Lynx-Desert", "VEST", "1"},
+            {"BulletproofVest_Lynx_HighMobilityKit-Green", "VEST", "2"}, {"BulletproofVest_Lynx_HighMobilityKit-Desert", "VEST", "2"},
+            {"BulletproofVest_Lynx_AssaultKit-Green", "VEST", "3"}, {"BulletproofVest_Lynx_AssaultKit-Desert", "VEST", "3"},
+            {"ElbowPads_Lynx_Armored-Green", "OTHER", "0"}, {"KneePads_Lynx_Armored-Desert", "OTHER", "0"},
+            {"Vest_BulletArmy", "OTHER", "0"}, {"Hat_Army", "OTHER", "0"},
+        };
+        for (String[] l : levels) {
+            check(ArmorLevels.kindOf(l[0]).name().equals(l[1]) && ArmorLevels.levelOf(l[0]) == Integer.parseInt(l[2]),
+                l[0] + " = " + l[1] + " L" + l[2] + ", got " + ArmorLevels.kindOf(l[0]) + " L" + ArmorLevels.levelOf(l[0]));
+        }
+        check(ArmorLevels.kindOf(null) == ArmorLevels.Kind.OTHER && ArmorLevels.levelOf(null) == 0, "no type");
+
+        // impact of a stopped round = the wound it would have made x the level's share
+        check(near(ArmorLevels.impactShare(1), 0.45, 1e-9) && near(ArmorLevels.impactShare(2), 0.30, 1e-9)
+            && near(ArmorLevels.impactShare(3), 0.15, 1e-9) && near(ArmorLevels.impactShare(0), 0.45, 1e-9), "impact shares 0.45/0.30/0.15, other 0.45");
+        double chest556 = PvpDamage.baseDamage(rifle, 1.0) * PvpDamage.partMultiplier(CHEST, rifle);
+        check(near(PvpDamage.impactLoss(chest556, 1), 19.9, 0.1), "5.56 chest on Lv.1 vest: impact 19.9, got " + PvpDamage.impactLoss(chest556, 1));
+        check(near(PvpDamage.impactLoss(chest556, 3), 6.6, 0.1), "5.56 chest on Lv.3 vest: impact 6.6");
+        double chest308 = PvpDamage.baseDamage(fullPower, 1.0) * PvpDamage.partMultiplier(CHEST, fullPower);
+        check(near(PvpDamage.impactLoss(chest308, 1), 37.8, 0.2), ".308 chest on Lv.1 vest: impact 37.8, got " + PvpDamage.impactLoss(chest308, 1));
+        double head556 = PvpDamage.baseDamage(rifle, 1.0) * PvpDamage.partMultiplier(HEAD, rifle);
+        check(near(PvpDamage.impactLoss(head556, 2), 28.4, 0.2), "5.56 head on Lv.2 helmet: impact 28.4, got " + PvpDamage.impactLoss(head556, 2));
+        check(PvpDamage.impactLoss(-5, 1) == 0.0, "never negative");
+        BallisticsConfig.pvpImpactShare[2] = 7.0;
+        check(near(ArmorLevels.impactShare(2), 1.0, 1e-9), "share clamped to 1");
+        BallisticsConfig.pvpImpactShare[2] = 0.30;
+
+        // helmet break roll: 90 / 60 / 33 %
+        check(ArmorLevels.helmetBreaks(1, 0.89) && !ArmorLevels.helmetBreaks(1, 0.90), "Lv.1 breaks below 0.90");
+        check(ArmorLevels.helmetBreaks(2, 0.59) && !ArmorLevels.helmetBreaks(2, 0.61), "Lv.2 breaks below 0.60");
+        check(ArmorLevels.helmetBreaks(3, 0.32) && !ArmorLevels.helmetBreaks(3, 0.34), "Lv.3 breaks below 0.33");
+        check(!ArmorLevels.helmetBreaks(0, 0.0) && !ArmorLevels.helmetBreaks(4, 0.0), "no level, no break roll");
 
         // hits per trigger pull: min(MaxHitCount, pellets * (1 + penetration))
         check(ServerHits.allowedHits(1, 1, 0) == 1, "pistol 1");

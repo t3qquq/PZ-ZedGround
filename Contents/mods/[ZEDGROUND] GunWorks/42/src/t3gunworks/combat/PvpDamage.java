@@ -1,54 +1,88 @@
 package t3gunworks.combat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import t3gunworks.BallisticsUnits;
 import t3gunworks.Log;
 import t3gunworks.config.BallisticsConfig;
 import t3gunworks.weapon.BallisticProfile;
+import zombie.characterTextures.BloodBodyPartType;
 import zombie.characters.BodyDamage.BodyDamage;
 import zombie.characters.BodyDamage.BodyPartType;
 import zombie.characters.IsoGameCharacter;
+import zombie.characters.WornItems.WornItems;
+import zombie.core.random.Rand;
+import zombie.inventory.InventoryItem;
+import zombie.inventory.types.Clothing;
+import zombie.inventory.types.HandWeapon;
+import zombie.network.GameClient;
 import zombie.network.GameServer;
 import zombie.network.ServerOptions;
 
 /**
- * Bullet wounds on players from the round's kinetic energy (PvP damage model).
+ * Bullet wounds on players from the round's kinetic energy (PvP damage model), and what armour does against them.
  *
  * Vanilla never uses the projectile for a player's wound: IsoPlayer.hitConsequences ends in
  * BodyDamage.DamageFromWeapon, which rolls weapon Min..MaxDamage * 15 again (x4 head/neck, x2 upper torso,
- * x PVPFirearmDamageModifier on a server) and lets clothing block the whole round by chance. So range,
- * calibre and the energy a round lost never mattered against players.
+ * x PVPFirearmDamageModifier on a server). So range, calibre and the energy a round lost never mattered.
  *
- * With this model the overall health a wound takes is
- *   X = PvpDamageScale * sqrt(E0) * (v / v0) * damageMultiplier * part multiplier * (1 - armour) [* PVPFirearmDamageModifier / 50]
- * The server option is read relative to vanilla's default 50: vanilla multiplies its x15 roll by the raw value, so
- * the default 50 means "normal" there; here 50 = x1, 100 = x2, 0 = no PvP bullet damage.
- * sqrt of the muzzle energy times the speed ratio is the square root of the energy left on arrival. The part
- * receives X / damageModifier(part), so after vanilla's weighting (and DamageOverflow for what an emptied part
- * cannot take) the overall health drops by exactly X.
+ * A round that gets through (vanilla: random 0..99 >= the part's bullet defence) takes
+ *   X = PVP_DAMAGE_SCALE (1) * sqrt(E0) * (v / v0) * damageMultiplier * part multiplier [* PVPFirearmDamageModifier / 50]
+ * off the overall health. The server option is read relative to vanilla's default 50 (50 = x1, 100 = x2, 0 = none).
+ * The part receives X / damageModifier(part), so after vanilla's weighting (and DamageOverflow for what an emptied
+ * part cannot take) the overall health drops by exactly X.
  *
- * Armour: vanilla's chance-to-block-everything is switched off for these wounds; instead the part's bullet
- * defence takes a fixed share off (BulletDefense 100 = PvpArmorReduction). Placeholder until the armour levels.
+ * Armour (ArmorLevels): vanilla decides by chance whether the part's bullet defence stops the round (100 = always)
+ * and then calls IsoGameCharacter.addHoleFromZombieAttacks(part, false). That call is the "round stopped" signal:
+ *   - impact: no wound, but X * impactShare(level of the best piece on the part) is taken off the overall health
+ *   - helmet: a ZEDGROUND helmet breaks (condition 0) with helmetBreakChance(level); vanilla's hole roll is skipped
+ *     for it, so zombies (which never get here) cannot break it
+ *   - anything else: vanilla's hole roll stays (a vest gets a hole on that part with 33% at bite defence 100)
  *
  * Where the numbers come from:
  *   single player - DamageBridge knows the exact speed of the round when it hit
  *   multiplayer   - the server works it out from the distance with the profile's drag (v = v0 * e^(-k*x)),
  *                   times 0.6 for a round that went through another body; the client's numbers are not trusted
- * The wound is marked right before vanilla applies the hit (begin) and cleared after it (end).
+ * The hit is marked right before vanilla applies it (begin) and cleared after it (end), which also writes the line
+ * of the PvP log (PvpLog).
  */
 public final class PvpDamage {
     private static final int BULLET = 6;
+    private static final int HEAD = BodyPartType.ToIndex(BodyPartType.Head);
     private static final double PIERCED_SPEED_KEEP = 0.6; // BallisticsManager: velocity * 0.6 after a body
 
     private static final ThreadLocal<Context> CTX = ThreadLocal.withInitial(Context::new);
 
-    private static final class Context {
+    /** Everything one hit on one player decided; read by PvpLog at the end. */
+    static final class Context {
         IsoGameCharacter victim;
+        IsoGameCharacter shooter;
+        String weapon;
         BallisticProfile profile;
         double speedRatio;
         double distance;      // m, -1 when not known (single player)
         String source;
-        boolean readingDefence;
         boolean applied;      // the current applyDamageFromWeapon call was rewritten
+        float overallBefore;
+
+        int part = -1;        // body part the round met (BodyPartType index)
+        String armour;        // pieces with bullet defence on that part before vanilla touched them
+        final List<Clothing> watched = new ArrayList<>();
+        final List<Float> holesBefore = new ArrayList<>();
+
+        boolean pierced;
+        double woundOverall;
+        float woundPartDamage, vanillaRoll;
+
+        boolean blocked;
+        String decidedBy;
+        double impactShare, impact;
+        boolean impactApplying;
+
+        String helmet;
+        double helmetRoll = -1, helmetChance;
+        boolean helmetBroken;
     }
 
     private PvpDamage() {}
@@ -59,34 +93,57 @@ public final class PvpDamage {
     }
 
     /** Single player: marks the next bullet wound on victim with the round's exact speed ratio. */
-    public static void begin(IsoGameCharacter victim, BallisticProfile profile, double speedRatio) {
+    public static void begin(IsoGameCharacter victim, IsoGameCharacter shooter, HandWeapon weapon, BallisticProfile profile, double speedRatio) {
         Context c = CTX.get();
-        if (!appliesTo(victim) || profile == null) { clear(c); return; }
-        c.victim = victim;
-        c.profile = profile;
+        clear(c);
+        if (!appliesTo(victim) || profile == null) return;
+        start(c, victim, shooter, weapon, profile);
         c.speedRatio = clamp01(speedRatio);
-        c.distance = -1;
+        c.distance = shooter == null ? -1 : distance(shooter, victim);
         c.source = "projectile";
-        c.applied = false;
+    }
+
+    /** Tests and callers without a shooter. */
+    public static void begin(IsoGameCharacter victim, BallisticProfile profile, double speedRatio) {
+        begin(victim, null, null, profile, speedRatio);
     }
 
     /** Server: marks the next bullet wound on victim, speed worked out from the distance to the shooter. */
-    public static void beginServer(IsoGameCharacter shooter, IsoGameCharacter victim, BallisticProfile profile, boolean pierced) {
+    public static void beginServer(IsoGameCharacter shooter, IsoGameCharacter victim, HandWeapon weapon, BallisticProfile profile, boolean pierced) {
         Context c = CTX.get();
-        if (!appliesTo(victim) || profile == null || shooter == null) { clear(c); return; }
-        double dx = victim.getX() - shooter.getX(), dy = victim.getY() - shooter.getY();
-        double du = BallisticsUnits.levelsToMeters(victim.getZ()) - BallisticsUnits.levelsToMeters(shooter.getZ());
-        double dist = Math.sqrt(dx * dx + dy * dy + du * du);
-        c.victim = victim;
-        c.profile = profile;
+        clear(c);
+        if (!appliesTo(victim) || profile == null || shooter == null) return;
+        start(c, victim, shooter, weapon, profile);
+        double dist = distance(shooter, victim);
         c.speedRatio = serverSpeedRatio(profile, dist, pierced);
         c.distance = dist;
         c.source = pierced ? "server, pierced" : "server";
-        c.applied = false;
     }
 
+    private static void start(Context c, IsoGameCharacter victim, IsoGameCharacter shooter, HandWeapon weapon, BallisticProfile profile) {
+        c.victim = victim;
+        c.shooter = shooter;
+        c.weapon = weapon == null ? null : weapon.getFullType();
+        c.profile = profile;
+        BodyDamage bd = victim.getBodyDamage();
+        c.overallBefore = bd == null ? -1f : bd.getOverallBodyHealth();
+    }
+
+    /** Clears the mark and writes the PvP log line of the hit. */
     public static void end() {
-        clear(CTX.get());
+        Context c = CTX.get();
+        try {
+            if (c.victim != null && (c.applied || c.pierced || c.blocked)) PvpLog.write(c);
+        } catch (Throwable t) {
+            Log.errorOnce("writing the pvp log", t);
+        }
+        clear(c);
+    }
+
+    private static double distance(IsoGameCharacter a, IsoGameCharacter b) {
+        double dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
+        double du = BallisticsUnits.levelsToMeters(b.getZ()) - BallisticsUnits.levelsToMeters(a.getZ());
+        return Math.sqrt(dx * dx + dy * dy + du * du);
     }
 
     /** Speed ratio a round keeps after dist metres of quadratic drag (dv/dx = -k*v), gravity ignored. */
@@ -98,8 +155,46 @@ public final class PvpDamage {
     }
 
     /**
+     * BodyDamage.DamageFromWeapon entry, after the part is known: what the marked victim wears on it before vanilla
+     * rolls the block and makes holes (for the log and to see which hole vanilla made).
+     */
+    public static void aboutToWound(Object bodyDamage, int partIndex) {
+        Context c = CTX.get();
+        if (c.victim == null || partIndex < 0 || !(bodyDamage instanceof BodyDamage bd) || bd.getParentChar() != c.victim) return;
+        snapshot(c, partIndex);
+    }
+
+    private static void snapshot(Context c, int partIndex) {
+        c.part = partIndex;
+        c.watched.clear();
+        c.holesBefore.clear();
+        BloodBodyPartType bp = BloodBodyPartType.FromIndex(partIndex);
+        WornItems worn = c.victim.getWornItems();
+        if (bp != null && worn != null) {
+            for (int i = 0; i < worn.size(); i++) {
+                InventoryItem it = worn.get(i).getItem();
+                if (it instanceof Clothing cl && ArmorLevels.covers(cl, bp)) {
+                    c.watched.add(cl);
+                    c.holesBefore.add(cl.getVisual().getHole(bp));
+                }
+            }
+        }
+        List<String> names = new ArrayList<>();
+        for (ArmorLevels.Piece p : ArmorLevels.covering(c.victim, partIndex)) names.add(p.describe());
+        c.armour = names.isEmpty() ? "none" : String.join(", ", names);
+    }
+
+    /** The overall health a round that gets through takes off (before DamageOverflow spreads it). */
+    static double overallLoss(Context c, int partIndex) {
+        double base = baseDamage(c.profile, c.speedRatio);
+        double part = partMultiplier(partIndex, c.profile);
+        double server = GameServer.server ? serverFactor(ServerOptions.getInstance().pvpFirearmDamageModifier.getValue()) : 1.0;
+        return base * part * server;
+    }
+
+    /**
      * BodyDamage.applyDamageFromWeapon entry: the damage the marked victim's part receives instead of vanilla's
-     * roll. Returns vanilla's value for anything that is not a marked bullet wound.
+     * roll (a round that got through). Returns vanilla's value for anything that is not a marked bullet wound.
      */
     public static float woundDamage(Object bodyDamage, int partIndex, float vanilla, int damageType) {
         Context c = CTX.get();
@@ -109,22 +204,92 @@ public final class PvpDamage {
         float share = BodyPartType.getDamageModifyer(partIndex);
         if (!(share > 0f)) return vanilla;
 
-        double base = baseDamage(c.profile, c.speedRatio);
-        double part = partMultiplier(partIndex, c.profile);
-        double defence = defence(c, partIndex);
-        double armour = Math.min(1.0, Math.max(0.0, defence / 100.0)) * BallisticsConfig.pvpArmorReduction;
-        double server = GameServer.server ? serverFactor(ServerOptions.getInstance().pvpFirearmDamageModifier.getValue()) : 1.0;
-        double overall = base * part * (1.0 - armour) * server;
+        if (c.part != partIndex) snapshot(c, partIndex);
+        double overall = overallLoss(c, partIndex);
         float damage = (float) (overall / share);
         c.applied = true;
+        c.pierced = true;
+        c.woundOverall = overall;
+        c.woundPartDamage = damage;
+        c.vanillaRoll = vanilla;
         if (BallisticsConfig.logVerbose()) {
-            Log.info(String.format("pvp wound: %s part=%s %s sqrtE0=%.1f speed=%.2f%s base=%.1f partMul=%.2f defence=%.0f armour=%.2f pvpMod=%.2f -> overall %.1f, part damage %.1f (vanilla roll %.1f)",
+            Log.info(String.format("pvp wound: %s part=%s %s sqrtE0=%.1f speed=%.2f%s base=%.1f partMul=%.2f armour=[%s] -> overall %.1f, part damage %.1f (vanilla roll %.1f)",
                 c.victim, BodyPartType.ToString(BodyPartType.FromIndex(partIndex)), c.profile.category,
                 Math.sqrt(c.profile.energy(c.profile.muzzleVelocity)), c.speedRatio,
                 c.distance >= 0 ? String.format(" dist=%.1fm (%s)", c.distance, c.source) : " (" + c.source + ")",
-                base, part, defence, armour, server, overall, damage, vanilla));
+                baseDamage(c.profile, c.speedRatio), partMultiplier(partIndex, c.profile), c.armour, overall, damage, vanilla));
         }
         return damage;
+    }
+
+    /**
+     * IsoGameCharacter.addHoleFromZombieAttacks entry. DamageFromWeapon calls it (with scratch = false) right after
+     * the part's bullet defence stopped the round, so for the marked victim it means "armour stopped this round":
+     * the impact is applied and a ZEDGROUND helmet rolls its break. Returns true to skip vanilla's hole roll (only
+     * for a ZEDGROUND helmet, which the level roll replaces).
+     */
+    public static boolean blocked(Object character, Object bloodPart, boolean scratch) {
+        Context c = CTX.get();
+        if (c.victim == null || scratch || character != c.victim || c.blocked || c.pierced) return false;
+        if (!(bloodPart instanceof BloodBodyPartType bp)) return false;
+        int partIndex = bp.index();
+        if (partIndex < 0 || partIndex >= BodyPartType.ToIndex(BodyPartType.MAX)) return false;
+        if (c.part != partIndex) snapshot(c, partIndex);
+        c.blocked = true;
+
+        List<ArmorLevels.Piece> pieces = ArmorLevels.covering(c.victim, partIndex);
+        ArmorLevels.Piece deciding = ArmorLevels.best(pieces);
+        c.decidedBy = deciding == null ? "none" : deciding.describe();
+        c.impactShare = ArmorLevels.impactShare(deciding == null ? 0 : deciding.level);
+
+        boolean skipVanilla = false;
+        ArmorLevels.Piece helmet = partIndex == HEAD ? ArmorLevels.helmet(pieces) : null;
+        if (helmet != null) {
+            c.helmet = helmet.describe();
+            c.helmetChance = ArmorLevels.helmetBreakChance(helmet.level);
+            c.helmetRoll = Rand.Next(0.0f, 1.0f);
+            if (ArmorLevels.helmetBreaks(helmet.level, c.helmetRoll)) {
+                breakItem(helmet.item);
+                c.helmetBroken = true;
+            }
+            skipVanilla = true;
+        }
+
+        applyImpact(c, partIndex);
+        return skipVanilla;
+    }
+
+    /** The overall health a stopped round still takes: the wound it would have made times the impact share. */
+    public static double impactLoss(double woundOverall, int level) {
+        return Math.max(0.0, woundOverall) * ArmorLevels.impactShare(level);
+    }
+
+    private static void applyImpact(Context c, int partIndex) {
+        c.impact = Math.max(0.0, overallLoss(c, partIndex)) * c.impactShare;
+        float share = BodyPartType.getDamageModifyer(partIndex);
+        BodyDamage bd = c.victim.getBodyDamage();
+        if (!(c.impact > 0.0) || !(share > 0f) || bd == null) return;
+        float pain = bd.getInitialThumpPain() * BodyPartType.getPainModifyer(partIndex) * (float) c.impactShare;
+        c.impactApplying = true;
+        try {
+            // damage type 0: no wound of any kind, only the part's health (and the server's damage sync)
+            bd.applyDamageFromWeapon(partIndex, (float) (c.impact / share), 0, pain);
+        } finally {
+            c.impactApplying = false;
+        }
+    }
+
+    /** Same as vanilla's BloodClothingType.setConditionAndSync: the server owns the item and tells the owner. */
+    private static void breakItem(Clothing item) {
+        if (GameClient.client) return;
+        item.setCondition(0);
+        if (GameServer.server) GameServer.sendItemStats(item);
+    }
+
+    /** True while PvpDamage applies the impact of a stopped round (DamageOverflow treats it like a model wound). */
+    public static boolean impactFor(Object bodyDamage) {
+        Context c = CTX.get();
+        return c.impactApplying && bodyDamage instanceof BodyDamage bd && bd.getParentChar() == c.victim;
     }
 
     /** Vanilla default of the server option PVPFirearmDamageModifier (ServerOptions, range 0..500). */
@@ -148,21 +313,10 @@ public final class PvpDamage {
         return c.applied && bodyDamage instanceof BodyDamage bd && bd.getParentChar() == c.victim;
     }
 
-    /**
-     * IsoGameCharacter.getBodyPartClothingDefense exit: no chance to block the whole round for a marked
-     * wound (the defence becomes a fixed reduction in woundDamage instead).
-     */
-    public static float clothingDefence(Object character, boolean bullet, float vanilla) {
-        if (!bullet) return vanilla;
-        Context c = CTX.get();
-        if (c.victim == null || c.readingDefence || character != c.victim) return vanilla;
-        return 0f;
-    }
-
     /** K * sqrt(muzzle energy) * speed ratio * the profile's damage multiplier. */
     public static double baseDamage(BallisticProfile p, double speedRatio) {
         double e0 = p.energy(p.muzzleVelocity);
-        return BallisticsConfig.pvpDamageScale * Math.sqrt(Math.max(0.0, e0)) * clamp01(speedRatio) * p.damageMultiplier;
+        return BallisticsConfig.PVP_DAMAGE_SCALE * Math.sqrt(Math.max(0.0, e0)) * clamp01(speedRatio) * p.damageMultiplier;
     }
 
     /**
@@ -191,24 +345,29 @@ public final class PvpDamage {
         return p != null && ("full-power rifle".equals(p.category) || "heavy rifle".equals(p.category));
     }
 
-    private static double defence(Context c, int partIndex) {
-        if (!(BallisticsConfig.pvpArmorReduction > 0.0)) return 0.0;
-        c.readingDefence = true;
-        try {
-            return c.victim.getBodyPartClothingDefense(partIndex, false, true);
-        } catch (RuntimeException e) {
-            Log.errorOnce("reading bullet defence for a pvp wound", e);
-            return 0.0;
-        } finally {
-            c.readingDefence = false;
-        }
-    }
-
     private static void clear(Context c) {
         c.victim = null;
+        c.shooter = null;
+        c.weapon = null;
         c.profile = null;
         c.applied = false;
-        c.readingDefence = false;
+        c.part = -1;
+        c.armour = null;
+        c.watched.clear();
+        c.holesBefore.clear();
+        c.pierced = false;
+        c.woundOverall = 0;
+        c.woundPartDamage = 0;
+        c.vanillaRoll = 0;
+        c.blocked = false;
+        c.decidedBy = null;
+        c.impactShare = 0;
+        c.impact = 0;
+        c.impactApplying = false;
+        c.helmet = null;
+        c.helmetRoll = -1;
+        c.helmetChance = 0;
+        c.helmetBroken = false;
     }
 
     private static double clamp01(double v) {

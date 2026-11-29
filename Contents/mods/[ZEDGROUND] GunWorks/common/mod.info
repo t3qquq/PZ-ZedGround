@@ -1,9 +1,9 @@
 name=[ZEDGROUND] GunWorks
 id=t3GunWorks
-description=실제 탄환 탄도학 + 조준 시스템 (Matthew의 코드 기반, 42.22 포팅). 탄환이 총구에서 나가 조준선으로 날아가고, 떨어지고, 벽에 막히고, 맞은 부위에 명중합니다. 가늠쇠·PiP 조준경·영점·거치·양각대를 포함하며, 흔들림·반동·숨참기는 사격·체력 스킬과 서버 샌드박스로 정해집니다 (개인 설정으로 바꿀 수 없음). 서버 명중 검증과 탄 에너지 기반 PvP 피해 포함. 탄이 벽·바닥에 맞는 소리로 좀비를 부르고, 가까이 스치는 탄은 초음속 크랙/아음속 휘익 소리가 납니다. 원본 Recoil & ADS, Physical Bullets와 함께 켜지 마세요.
+description=실제 탄환 탄도학 + 조준 시스템 (Matthew의 코드 기반, 42.22 포팅). 탄환이 총구에서 나가 조준선으로 날아가고, 떨어지고, 벽에 막히고, 맞은 부위에 명중합니다. 가늠쇠·PiP 조준경·영점·거치·양각대를 포함하며, 흔들림·반동·숨참기는 사격·체력 스킬과 서버 샌드박스로 정해집니다 (개인 설정으로 바꿀 수 없음). 서버 명중 검증과 탄 에너지 기반 PvP 피해 포함. 방탄 방어구는 바닐라 확률로 탄을 막고, 막힌 탄은 레벨별 충격 피해만 주며 ZEDGROUND 헬멧은 총탄을 막을 때만 레벨별 확률로 깨집니다. PvP 피격은 Logs의 gunworks_pvp 파일에 기록됩니다. 탄이 벽·바닥에 맞는 소리로 좀비를 부르고, 가까이 스치는 탄은 초음속 크랙/아음속 휘익 소리가 납니다. 원본 Recoil & ADS, Physical Bullets와 함께 켜지 마세요.
 author=t3qquq (GunWorks), Matthew (original code), Alkanshel (Physical Bullets bullet sounds, used with permission)
 versionMin=42.22
-modversion=1.7.0-zg8
+modversion=1.8.0-zg9
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=Viewpoint,VFExpansion1,VFExpansion2,VFExpansion3
 incompatible=\ProjectViewpointADS,\PhysicalBullets

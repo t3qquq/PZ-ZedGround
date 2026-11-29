@@ -244,7 +244,7 @@ public final class ServerHits {
         int type = TargetedWound.partOf(rawOf(hit));
         if (type >= 0) TargetedWound.begin((IsoGameCharacter) p, type);
         if (PvpDamage.appliesTo(p) && packetWeapon != null && packetWeapon.isAimedFirearm()) {
-            PvpDamage.beginServer(packetShooter, p, WeaponBallisticsResolver.resolve(packetWeapon), pierced(hit));
+            PvpDamage.beginServer(packetShooter, p, packetWeapon, WeaponBallisticsResolver.resolve(packetWeapon), pierced(hit));
         }
     }
 

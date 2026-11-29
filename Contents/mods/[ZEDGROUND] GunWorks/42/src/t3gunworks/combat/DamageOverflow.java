@@ -32,7 +32,8 @@ import zombie.network.GameServer;
  * player attacker), the game itself in single player.
  *
  * A PvP model wound (PvpDamage) always overflows and uses vanilla's part shares: its part damage is already the
- * wanted overall loss divided by the share, so HEAD_DAMAGE_SHARE does not apply to it.
+ * wanted overall loss divided by the share, so HEAD_DAMAGE_SHARE does not apply to it. The impact of a round armour
+ * stopped (damage type 0, PvpDamage.impactFor) is handled the same way.
  */
 public final class DamageOverflow {
     private static final int BULLET = 6;
@@ -53,8 +54,9 @@ public final class DamageOverflow {
     public static void enter(Object bodyDamage, int partIndex, float damage, int damageType) {
         Pending p = PENDING.get();
         p.active = false;
-        if (damageType != BULLET || !(bodyDamage instanceof BodyDamage bd)) return;
-        boolean pvp = PvpDamage.appliedFor(bodyDamage);
+        boolean impact = PvpDamage.impactFor(bodyDamage);
+        if ((damageType != BULLET && !impact) || !(bodyDamage instanceof BodyDamage bd)) return;
+        boolean pvp = impact || PvpDamage.appliedFor(bodyDamage);
         BodyPart part = partOf(bd, partIndex);
         if (part == null || !(damage > 0f)) return;
         p.active = true;

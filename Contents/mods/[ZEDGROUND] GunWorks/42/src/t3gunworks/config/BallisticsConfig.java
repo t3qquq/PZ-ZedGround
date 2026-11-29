@@ -35,14 +35,18 @@ public final class BallisticsConfig {
     public static volatile boolean serverValidation = true;
     /** PvP damage model: player wounds from the round's energy (combat.PvpDamage) instead of vanilla's weapon roll. */
     public static volatile boolean pvpDamageModel = true;
-    /** Overall health per sqrt(joule) of the energy a round still has (5.56 at the muzzle: about 40). */
-    public static volatile double pvpDamageScale = 1.0;
     /** Head multiplier of the PvP model (the neck takes 0.75 of it). */
     public static volatile double pvpHeadMultiplier = 2.35;
     /** Torso and groin multiplier for full-power and heavy rifles. */
     public static volatile double pvpRifleBodyMultiplier = 1.3;
-    /** Share bullet defence 100 takes off a PvP wound (vanilla clothing would block the round by chance). */
-    public static volatile double pvpArmorReduction = 0.5;
+    /**
+     * Armour against PvP rounds (combat.ArmorLevels). Vanilla's bullet defence still decides by chance whether a
+     * round is stopped; a stopped round leaves no wound but its blunt impact takes this share of the wound it
+     * would have made off the overall health. Index 1..3 = armour level, 0 = armour without a level.
+     */
+    public static final double[] pvpImpactShare = {0.45, 0.45, 0.30, 0.15};
+    /** Chance that a ZEDGROUND helmet breaks (condition 0) when it stops a round. Index 1..3 = level. */
+    public static final double[] helmetBreakChance = {0.0, 0.90, 0.60, 0.33};
     /** Rounds stopping in cover or the ground make a noise zombies hear (effects.ImpactNoise). */
     public static volatile boolean impactNoise = true;
     /** Crack / whizz of rounds passing close to the local player (effects.NearMiss). */
@@ -78,7 +82,8 @@ public final class BallisticsConfig {
     /** Settled design values: they used to be sandbox options and nobody tunes them. */
     public static final double PROJECTILE_LIFETIME = 3.0;       // s, a round without its own lifetime is removed after this
     public static final double MAX_DISTANCE_MULTIPLIER = 3.0;   // flight distance = weapon range x this (pistol 15 -> 45 m)
-    public static final double HEAD_DAMAGE_SHARE = 1.0;         // share of a head wound that counts against overall health (vanilla 0.6)
+    public static final double HEAD_DAMAGE_SHARE = 1.0;
+    public static final double PVP_DAMAGE_SCALE = 1.0;          // overall health per sqrt(joule) left (5.56 at the muzzle: ~40); the server's PVPFirearmDamageModifier scales PvP damage         // share of a head wound that counts against overall health (vanilla 0.6)
     public static final double IMPACT_NOISE_SCALE = 1.0;        // multiplies the hearing radius of impact noises (9mm: 6 tiles)
     public static final double NEAR_MISS_VOLUME = 1.0;          // volume of the crack / whizz
     public static final double RECOIL_RAMP_MAX = 1.7;           // sideways kick multiplier reached after RECOIL_RAMP_TIME s of a held burst
@@ -96,7 +101,8 @@ public final class BallisticsConfig {
 
     private static final String[] SANDBOX_KEYS = {
         "Enabled", "VelocityScale", "DamageFalloff", "MaxDistanceCap", "Penetration", "SpreadScale",
-        "ServerValidation", "PvpDamageModel", "PvpDamageScale", "PvpHeadMultiplier", "PvpRifleBodyMultiplier", "PvpArmorReduction",
+        "ServerValidation", "PvpDamageModel", "PvpHeadMultiplier", "PvpRifleBodyMultiplier", "PvpImpactL1",
+        "PvpImpactL2", "PvpImpactL3", "PvpImpactOther", "HelmetBreakL1", "HelmetBreakL2", "HelmetBreakL3",
         "DebugLog", "ImpactNoise", "NearMiss", "Gunplay", "SwayAimingL0", "SwayAimingL10",
         "RecoilAimingL0", "RecoilAimingL10", "SteadyCutL0", "SteadyCutL10", "SteadyHoldBase", "SteadyHoldPerFitness",
         "SteadyRefillBase", "SteadyRefillPerFitness", "AdsInertia", "AdsEyeBox", "AdsScopeZoom", "AdsWeaponCollision"
@@ -116,10 +122,15 @@ public final class BallisticsConfig {
             spreadScale = num(so, "SpreadScale", spreadScale, 0, 10);
             serverValidation = bool(so, "ServerValidation", serverValidation);
             pvpDamageModel = bool(so, "PvpDamageModel", pvpDamageModel);
-            pvpDamageScale = num(so, "PvpDamageScale", pvpDamageScale, 0.1, 5);
             pvpHeadMultiplier = num(so, "PvpHeadMultiplier", pvpHeadMultiplier, 1, 5);
             pvpRifleBodyMultiplier = num(so, "PvpRifleBodyMultiplier", pvpRifleBodyMultiplier, 1, 3);
-            pvpArmorReduction = num(so, "PvpArmorReduction", pvpArmorReduction, 0, 1);
+            pvpImpactShare[1] = num(so, "PvpImpactL1", pvpImpactShare[1], 0, 1);
+            pvpImpactShare[2] = num(so, "PvpImpactL2", pvpImpactShare[2], 0, 1);
+            pvpImpactShare[3] = num(so, "PvpImpactL3", pvpImpactShare[3], 0, 1);
+            pvpImpactShare[0] = num(so, "PvpImpactOther", pvpImpactShare[0], 0, 1);
+            helmetBreakChance[1] = num(so, "HelmetBreakL1", helmetBreakChance[1], 0, 1);
+            helmetBreakChance[2] = num(so, "HelmetBreakL2", helmetBreakChance[2], 0, 1);
+            helmetBreakChance[3] = num(so, "HelmetBreakL3", helmetBreakChance[3], 0, 1);
             debugLog = bool(so, "DebugLog", debugLog);
             impactNoise = bool(so, "ImpactNoise", impactNoise);
             nearMiss = bool(so, "NearMiss", nearMiss);
@@ -239,8 +250,9 @@ public final class BallisticsConfig {
         return "enabled=" + enabled + " velocity=" + velocityScale
             + " falloff=" + damageFalloff + " maxDistCap=" + maxDistanceCap + " penetration=" + penetration
             + " zero=" + zeroDistance + " spread=" + spreadScale + " serverValidation=" + serverValidation
-            + " pvpModel=" + pvpDamageModel + " pvpScale=" + pvpDamageScale + " pvpHead=" + pvpHeadMultiplier
-            + " pvpRifleBody=" + pvpRifleBodyMultiplier + " pvpArmor=" + pvpArmorReduction + " debugLog=" + debugLog
+            + " pvpModel=" + pvpDamageModel + " pvpHead=" + pvpHeadMultiplier
+            + " pvpRifleBody=" + pvpRifleBodyMultiplier + " pvpImpact=" + pvpImpactShare[1] + "/" + pvpImpactShare[2] + "/" + pvpImpactShare[3] + "(other " + pvpImpactShare[0] + ")"
+            + " helmetBreak=" + helmetBreakChance[1] + "/" + helmetBreakChance[2] + "/" + helmetBreakChance[3] + " debugLog=" + debugLog
             + " impactNoise=" + impactNoise + " nearMiss=" + nearMiss
             + " gunplay=" + gunplay + " sway L0/L10=" + swayAimingL0 + "/" + swayAimingL10
             + " recoil L0/L10=" + recoilAimingL0 + "/" + recoilAimingL10

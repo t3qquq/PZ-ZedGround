@@ -166,7 +166,7 @@ public final class DamageBridge {
                 if (exact) TargetedWound.begin(target, bodyPartType);
                 // Single player applies the wound right here (in multiplayer the server does, ServerHits).
                 boolean pvp = !GameClient.client && !GameServer.server && PvpDamage.appliesTo(target);
-                if (pvp) PvpDamage.begin(target, g.profile, speedRatio);
+                if (pvp) PvpDamage.begin(target, owner, weapon, g.profile, speedRatio);
                 impact = ImpactEvents.hasListeners() ? describe(g, target, bodyPart, bodyPartType, speedRatio, pierced, p, res, split) : null;
                 if (impact != null) ImpactEvents.applying(impact);
                 try {
