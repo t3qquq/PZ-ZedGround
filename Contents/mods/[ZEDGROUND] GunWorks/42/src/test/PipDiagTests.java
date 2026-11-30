@@ -36,6 +36,18 @@ public class PipDiagTests {
         due.setAccessible(true);
         check("first check is due", (Boolean) due.invoke(null));
 
+        // 1.8.13: polygon signed distance, same formula as the composite shader
+        Method sd = c.getDeclaredMethod("polySd", float[].class, int.class, float.class, float.class);
+        sd.setAccessible(true);
+        float[] sq = {0, 0, 10, 0, 10, 10, 0, 10};               // counter-clockwise, y up
+        check("centre inside square", (Float) sd.invoke(null, sq, 4, 5f, 5f) < 0f);
+        check("centre 5 px inside", Math.abs((Float) sd.invoke(null, sq, 4, 5f, 5f) + 5f) < 1e-4f);
+        check("point outside square", (Float) sd.invoke(null, sq, 4, 15f, 5f) > 0f);
+        float[] cw = {0, 0, 0, 10, 10, 10, 10, 0};               // clockwise: the shader would discard the inside
+        check("clockwise outline leaves out the centre", (Float) sd.invoke(null, cw, 4, 5f, 5f) > 0f);
+        float[] notch = {0, 0, 10, 0, 10, 10, 6, 10, 5, 2, 4, 10, 0, 10};   // deep notch reaching the centre
+        check("concave notch leaves out the centre", (Float) sd.invoke(null, notch, 7, 5f, 5f) > 0f);
+
         System.out.println("PipDiagTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

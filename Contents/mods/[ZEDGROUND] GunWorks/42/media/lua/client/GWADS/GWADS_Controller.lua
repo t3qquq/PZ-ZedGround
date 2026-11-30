@@ -67,6 +67,50 @@ local function headAction(pl)
     return a and (a.Type or "action") or "none"
 end
 
+-- 1.8.13: a reload is several timed actions in a row (eject, load rounds, insert, rack). Between them the queue can be
+-- empty for a moment (over a second in MP while the next action is queued), and the sights used to pop up in every gap.
+-- While a reload is going on the sights stay down, and they come back once when it is finished.
+C.RELOAD_ACTIONS = { ISEjectMagazine = true, ISInsertMagazine = true, ISLoadBulletsInMagazine = true,
+    ISReloadWeaponAction = true, ISQueueActionsAction = true }
+local RELOAD_GAP_MS = 2000     -- a magazine gun without a magazine in it: longest wait for the next reload action
+local RELOAD_END_MS = 300      -- otherwise: the reload is over this long after its last action
+C.reloadSince = nil            -- first reload action seen (ms)
+C.reloadAt = nil               -- last reload action seen (ms)
+C.reloadBy = nil
+
+local function reloadInQueue(pl)
+    local q = ISTimedActionQueue.queues and ISTimedActionQueue.queues[pl]
+    if not q or not q.queue then return nil end
+    for i = 1, #q.queue do
+        local t = q.queue[i] and q.queue[i].Type
+        if t and C.RELOAD_ACTIONS[t] then return t end
+    end
+    return nil
+end
+
+--- true while a reload is going on (keeps the sights down through the gaps between its actions)
+local function reloadHold(pl, w, now)
+    local t = reloadInQueue(pl)
+    if t then
+        if not C.reloadAt then
+            C.reloadSince, C.reloadBy = now, t
+            GWADS.log("ADS reload hold: started by " .. t)
+        end
+        C.reloadAt = now
+        return true
+    end
+    if not C.reloadAt then return false end
+    -- the rack queued by the insert / reload belongs to the reload
+    if headAction(pl) == "ISRackFirearm" then C.reloadAt = now; return true end
+    local waitMs = RELOAD_END_MS
+    if w and w:getMagazineType() and not w:isContainsClip() then waitMs = RELOAD_GAP_MS end
+    if now - C.reloadAt < waitMs then return true end
+    GWADS.log("ADS reload hold: ended after " .. tostring(now - C.reloadSince) .. " ms (started by " .. tostring(C.reloadBy)
+        .. ", magazine " .. ((w and w:getMagazineType()) and (w:isContainsClip() and "in" or "out") or "n/a") .. ")")
+    C.reloadSince, C.reloadAt, C.reloadBy = nil, nil, nil
+    return false
+end
+
 local function blockingAction(pl)
     local q = ISTimedActionQueue.queues and ISTimedActionQueue.queues[pl]
     if not q or not q.queue then return nil end
@@ -135,6 +179,8 @@ local function onPlayerUpdate(pl)
     local want = false
     local reason, hard = C.blocked(pl)
     local stop = false
+    -- soft reason: click aiming keeps its lock, so the sights come back by themselves when the reload is done
+    if reloadHold(pl, w, getTimestampMs()) and not reason then reason, hard = "reload", false end
     -- shoving with the gun (vanilla IsoGameCharacter.isDoShove, as ISReloadWeaponAction uses it)
     local now0 = getTimestampMs()
     if pl.isDoShove and pl:isDoShove() then C.shoveUntil = now0 + SHOVE_HOLD_MS end

@@ -183,6 +183,11 @@ public final class Pip {
     private static Field fFcHeightD;
     private static Field fFcUpscaled;
     private static boolean fcDiagBound;
+    // 1.8.13: the composite half of the red dot check - did the window on screen get the lens picture?
+    private static boolean compDiagPending;
+    private static int[] diagLensWin;
+    private static int[] diagMainWin;
+    private static String polyNote = "";
     private static int passQ;
     private static int[] passSc;
     private static int passW;
@@ -447,6 +452,7 @@ public final class Pip {
                     reflexDiagCount++;
                     reflexDiagAt = System.currentTimeMillis();
                     reflexDiag(var23, var24, var3, var4, var20, var21, var50, var11, var7, var1, var8);
+                    compDiagPending = diagLensWin != null;
                 }
 
                 composite(var23, var24, var3, var4, var48, var7, var8, var9, var5, var6, var49, var50);
@@ -662,6 +668,8 @@ public final class Pip {
                 var28 = "unreadable (" + var34.getClass().getSimpleName() + ")";
             }
 
+            diagLensWin = var16[0];
+            diagMainWin = var17[0];
             Vector3f var35 = var10.transformDirection(new Vector3f(DIAG_REL[0], DIAG_REL[1], DIAG_REL[2]));
             float var36 = -var35.z;
             String var37 = Float.isNaN(var29) ? "near unknown" : (Math.abs(var29 - var7) <= Math.max(0.01F, var7 * 0.05F) ? "near applied" : "near NOT applied");
@@ -681,6 +689,62 @@ public final class Pip {
         } finally {
             GL30.glBindFramebuffer(36008, var6);
         }
+    }
+
+    /** Same signed distance as polySd() in the composite shader: > 0 means outside the outline. */
+    static float polySd(float[] var0, int var1, float var2, float var3) {
+        float var4 = -1.0E9F;
+
+        for (int var5 = 0; var5 < var1; var5++) {
+            int var6 = var5 + 1 < var1 ? var5 + 1 : 0;
+            float var7 = var0[var6 * 2] - var0[var5 * 2];
+            float var8 = var0[var6 * 2 + 1] - var0[var5 * 2 + 1];
+            float var9 = (float)Math.sqrt(var7 * var7 + var8 * var8);
+            if (!(var9 < 1.0E-6F)) {
+                var4 = Math.max(var4, ((var2 - var0[var5 * 2]) * var8 - (var3 - var0[var5 * 2 + 1]) * var7) / var9);
+            }
+        }
+
+        return var4;
+    }
+
+    private static void noteOnce(String var0) {
+        if (!var0.equals(polyNote)) {
+            polyNote = var0;
+            Log.info(var0);
+        }
+    }
+
+    /** 1.8.13: reads the screen under the window centre right after the composite draw and compares it with the lens and the screen before. */
+    private static void compositeDiag(int var0, float var1, float var2, float var3, int var4, float var5, float var6) {
+        int[] var7 = new int[2];
+        try {
+            var7[0] = GL11.glGetInteger(36010);
+            ByteBuffer var8 = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
+            GL30.glBindFramebuffer(36008, var0);
+            GL11.glReadPixels((int)var1, (int)var2, 1, 1, 6408, 5121, var8);
+            int[] var9 = px(var8);
+            int[] var10 = diagLensWin;
+            int[] var11 = diagMainWin;
+            String var12 = close(var9, var11) && !close(var10, var11)
+                ? "screen NOT changed (window discarded or transparent)"
+                : (close(var9, var10) ? "screen shows the lens" : "screen changed but differs from the lens");
+            Log.info(
+                String.format(
+                    Locale.ROOT,
+                    "PiP red dot composite: %s | window centre (%.0f,%.0f) radius %.0f px, half %.0f x %.0f px, outline points %d | after %s, lens %s, before %s",
+                    var12, var1, var2, var3, var5, var6, var4, rgb(var9), rgb(var10), rgb(var11)
+                )
+            );
+        } catch (Throwable var13) {
+            Log.info("PiP red dot composite check failed: " + var13);
+        } finally {
+            GL30.glBindFramebuffer(36008, var7[0]);
+        }
+    }
+
+    private static String rgb(int[] var0) {
+        return var0 == null ? "?" : var0[0] + "," + var0[1] + "," + var0[2];
     }
 
     private static int[] px(ByteBuffer var0) {
@@ -858,6 +922,17 @@ public final class Pip {
                         }
 
                         polyN = var52;
+                        // 1.8.13: the shader keeps only pixels inside every edge of the outline (convex test). If the
+                        // window centre is outside it, the whole window is discarded and the screen keeps the sight's
+                        // own glass (the grey "mosaic"). Fall back to the rectangle window in that case.
+                        float var73 = polySd(polyPx, var52, var16, var17);
+                        if (var73 > 0.0F) {
+                            polyN = 0;
+                            noteOnce(String.format(Locale.ROOT,
+                                "PiP: glass outline (%d points) leaves out the window centre (%.1f px outside, convex test) - rectangle window used", var52, var73));
+                        } else {
+                            noteOnce(String.format(Locale.ROOT, "PiP: glass outline (%d points) holds the window centre (%.1f px inside)", var52, -var73));
+                        }
                     }
                 }
 
@@ -943,6 +1018,10 @@ public final class Pip {
                 GL30.glBindVertexArray(vao);
                 GL11.glDrawArrays(4, 0, 3);
                 GL30.glBindVertexArray(0);
+                if (var27 && compDiagPending) {
+                    compDiagPending = false;
+                    compositeDiag(var10, var16, var17, var18, polyN, var30, var56);
+                }
                 if (var53) {
                     GL13.glActiveTexture(33987);
                     GL11.glBindTexture(3553, 0);
