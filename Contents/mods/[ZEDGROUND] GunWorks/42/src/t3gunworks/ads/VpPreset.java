@@ -16,10 +16,8 @@ import zombie.ZomboidFileSystem;
  * Every preset value also becomes that setting's DEFAULT: Viewpoint's reset button (and LiveSettings.toDefault)
  * goes back to the preset, not to Viewpoint's own default.
  *
- *   LOCKED    values that change what a player can see in PvP (third-person framing). The value is put back
- *             whenever it differs, so changing it in the Viewpoint window has no lasting effect.
- *   DEFAULTS  comfort values. Written once per preset version (first start); players may change them after,
- *             and resetting brings back the preset.
+ * Values are written once per preset version (first start). Players may change them freely afterwards,
+ * and resetting brings back the preset.
  *
  * Viewpoint internals reached by reflection (checked against Viewpoint 0.1.7):
  *   viewpoint.platform.LiveSettings  static Setting find(String), static void put(String, String),
@@ -29,22 +27,19 @@ import zombie.ZomboidFileSystem;
  * Until GunWorks loads (server join) the main menu still shows Viewpoint's own defaults.
  */
 final class VpPreset {
-    /** Bump to write the DEFAULTS values again on every client. */
-    private static final int VERSION = 1;
+    /** Bump to write the preset values again on every client. */
+    private static final int VERSION = 2;
 
-    private static final String[][] LOCKED = {
+    private static final String[][] PRESET = {
+        {"view.verticalFov", "70"},
         {"view.thirdPersonVerticalFov", "60"},
+        {"view.panini", "false"},
         {"camera.fovEffects", "0.8"},
         {"camera.distance", "0.85"},
         {"camera.height", "0"},
         {"camera.side", "0"},
         {"camera.aimHeight", "0"},
         {"camera.aimSide", "0"},
-    };
-
-    private static final String[][] DEFAULTS = {
-        {"view.verticalFov", "70"},
-        {"view.panini", "false"},
         {"camera.headMovement", "0"},
         {"camera.shake", "0.35"},
         {"camera.hitPause", "0"},
@@ -70,13 +65,12 @@ final class VpPreset {
         nextCheck = now + 1_000_000_000L;
         try {
             if (mPut == null && !bind()) return;
-            for (String[] kv : LOCKED) setDefault(kv[0], kv[1]);
-            for (String[] kv : DEFAULTS) setDefault(kv[0], kv[1]);
+            for (String[] kv : PRESET) setDefault(kv[0], kv[1]);
             boolean changed = false;
             if (!onceDone) {
                 onceDone = true;
                 if (storedVersion() < VERSION) {
-                    for (String[] kv : DEFAULTS) {
+                    for (String[] kv : PRESET) {
                         String old = value(kv[0]);
                         put(kv[0], kv[1]);
                         changed = true;
@@ -84,13 +78,6 @@ final class VpPreset {
                     }
                     storeVersion();
                 }
-            }
-            for (String[] kv : LOCKED) {
-                String cur = value(kv[0]);
-                if (cur == null || same(cur, kv[1])) continue;
-                put(kv[0], kv[1]);
-                changed = true;
-                Log.info("camera preset: " + kv[0] + " " + cur + " -> " + kv[1] + " (locked by ZEDGROUND)");
             }
             if (changed) mSave.invoke(null);
         } catch (Throwable t) {
@@ -124,8 +111,8 @@ final class VpPreset {
         mValue = value;
         mSave = save;
         mPut = put;
-        Log.info("camera preset ready (version " + VERSION + ", " + LOCKED.length + " locked, "
-            + DEFAULTS.length + " defaults; reset in the Viewpoint window goes back to the preset)");
+        Log.info("camera preset ready (version " + VERSION + ", " + PRESET.length
+            + " values; reset in the Viewpoint window goes back to the preset)");
         return true;
     }
 
@@ -175,14 +162,6 @@ final class VpPreset {
 
     private static void put(String key, String text) throws Exception {
         mPut.invoke(null, key, text);
-    }
-
-    private static boolean same(String cur, String want) {
-        try {
-            return Math.abs(Double.parseDouble(cur.trim()) - Double.parseDouble(want)) < 1e-3;
-        } catch (NumberFormatException e) {
-            return cur.trim().equalsIgnoreCase(want);
-        }
     }
 
     private static File marker() {
