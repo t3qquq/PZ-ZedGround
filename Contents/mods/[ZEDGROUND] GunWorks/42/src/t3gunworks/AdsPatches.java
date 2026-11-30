@@ -18,6 +18,16 @@ public final class AdsPatches {
     private AdsPatches() {
     }
 
+    /** Hangul glyphs for Viewpoint's ImGui settings window (client only; the target does not exist on servers). */
+    @Patch(className = "imgui.ImFontAtlas", methodName = "addFontFromFileTTF")
+    public static class FontAdded {
+        @OnExit
+        public static void exit(@This Object var0, @Argument(0) String var1, @Argument(1) float var2, @Return Object var3) {
+            if (zombie.network.GameServer.server) return;
+            KoreanFont.afterAdd((imgui.ImFontAtlas) var0, var1, var2, (imgui.ImFont) var3);
+        }
+    }
+
     @Patch(className = "org.lwjglx.input.Mouse", methodName = "addButtonEvent")
     public static class AimButton {
         @OnEnter

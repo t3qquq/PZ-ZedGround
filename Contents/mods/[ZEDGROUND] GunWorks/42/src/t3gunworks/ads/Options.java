@@ -80,7 +80,7 @@ public final class Options {
 
             declareAll();
             ready = true;
-            Log.info("options: " + ALL.size() + " settings on the 'GunWorks' page of Viewpoint's settings window");
+            Log.info("options: " + ALL.size() + " settings on the 'GunWorks' page of Viewpoint's settings window, " + trHit + " of " + trTotal + " texts from the language files (" + zombie.core.Translator.getLanguage() + ")");
         } catch (Throwable var10) {
             ready = false;
             Log.warn("options: Viewpoint's settings window not available (" + var10 + "); using Settings > Mods instead");
@@ -134,143 +134,232 @@ public final class Options {
         ALL.add(new Options.Entry(var0, 3, var6));
     }
 
+    /** Text from Translate/<lang>/UI.json (UI_GunWorks_<id>); the English literal at the call site is the fallback. */
+    private static int trTotal;
+    private static int trHit;
+
+    private static String t(String id, String en) {
+        trTotal++;
+        try {
+            String key = "UI_GunWorks_" + id;
+            String got = zombie.core.Translator.getText(key);
+            if (got != null && !got.isEmpty() && !got.equals(key)) {
+                trHit++;
+                return got;
+            }
+        } catch (Throwable var0) {
+        }
+
+        return en;
+    }
+
     private static void declareAll() throws Exception {
-        String var0 = "Aiming";
-        String var1 = "Handling";
-        String var2 = "Weapon presence";
-        String var3 = "Optics";
-        String var4 = "Scope zoom and zeroing";
-        String var5 = "Developer";
+        String var0 = t("sec_aiming", "Aiming");
+        String var1 = t("sec_handling", "Handling");
+        String var2 = t("sec_presence", "Weapon presence");
+        String var3 = t("sec_optics", "Optics");
+        String var4 = t("sec_zoom", "Scope zoom and zeroing");
+        String var5 = t("sec_developer", "Developer");
         cho(
             "adsControl",
-            "ADS control",
+            t("adsControl", "ADS control"),
             var0,
             new String[]{"aim", "holdKey", "toggleKey", "dayz"},
-            new String[]{
-                "Aim (right mouse) raises the sights",
-                "Hold the ADS key while aiming",
-                "Hip fire; ADS key toggles sights",
-                "DayZ: click right mouse = sights, hold = hip fire"
-            },
+            new String[]{t("adsControl_c0", "Aim (right mouse) raises the sights"), t("adsControl_c1", "Hold the ADS key while aiming"), t("adsControl_c2", "Hip fire; ADS key toggles sights"), t("adsControl_c3", "DayZ: click right mouse = sights, hold = hip fire")},
             4,
-            "How sights are raised with a firearm. DayZ style: click the aim button (right mouse) to bring the sights up and keep them there, click again to lower them; hold it for ordinary hip aiming. Leave the game's own 'Toggle aim' option off with it."
+            t("adsControl_tip", "How sights are raised with a firearm. DayZ style: click the aim button (right mouse) to bring the sights up and keep them there, click again to lower them; hold it for ordinary hip aiming. Leave the game's own 'Toggle aim' option off with it.")
         );
         tog(
             "aimPriority",
-            "Aiming takes priority over menus",
+            t("aimPriority", "Aiming takes priority over menus"),
             var0,
             true,
-            "While you hold a firearm, the ADS key does not open the vehicle / animal radial menu that shares it (V), and Viewpoint Interface's interaction prompt and action menu step aside while you aim. Lower the gun or holster it to use them."
+            t("aimPriority_tip", "While you hold a firearm, the ADS key does not open the vehicle / animal radial menu that shares it (V), and Viewpoint Interface's interaction prompt and action menu step aside while you aim. Lower the gun or holster it to use them.")
         );
-        num("adsSens", "ADS mouse sensitivity", var0, 0.3F, 1.5F, 0.05F, 0.85F, null);
-        num("scopeSens", "Magnified scope sensitivity", var0, 0.3F, 2.0F, 0.05F, 1.0F, "1.0 keeps the same feel per degree of view at every magnification.");
+        num(
+            "adsSens",
+            t("adsSens", "ADS mouse sensitivity"),
+            var0,
+            0.3F,
+            1.5F,
+            0.05F,
+            0.85F,
+            null
+        );
+        num(
+            "scopeSens",
+            t("scopeSens", "Magnified scope sensitivity"),
+            var0,
+            0.3F,
+            2.0F,
+            0.05F,
+            1.0F,
+            t("scopeSens_tip", "1.0 keeps the same feel per degree of view at every magnification.")
+        );
         tog(
             "closeClip",
-            "Stop the gun clipping open near the camera while aiming",
+            t("closeClip", "Stop the gun clipping open near the camera while aiming"),
             var0,
             true,
-            "Moves the camera's near clip plane from 5 cm to about 1 cm while sights are up, so the receiver and stock right under your eye are drawn instead of being cut open."
+            t("closeClip_tip", "Moves the camera's near clip plane from 5 cm to about 1 cm while sights are up, so the receiver and stock right under your eye are drawn instead of being cut open.")
         );
         tog(
             "adsSharp",
-            "No depth-of-field blur while aiming down sights",
+            t("adsSharp", "No depth-of-field blur while aiming down sights"),
             var0,
             true,
-            "Viewpoint shader packs with depth of field focus on the screen centre, which is your sights when ADS, so the world blurs. This keeps the view sharp while sights are up."
+            t("adsSharp_tip", "Viewpoint shader packs with depth of field focus on the screen centre, which is your sights when ADS, so the world blurs. This keeps the view sharp while sights are up.")
         );
         num(
             "ironDist",
-            "Iron sight / red dot distance (long guns)",
+            t("ironDist", "Iron sight / red dot distance (long guns)"),
             var0,
             0.8F,
             1.6F,
             0.05F,
             1.0F,
-            "How far in front of your eye the gun sits when aiming down sights. Higher = smaller front sight, more of the target visible and less of your hands near the camera, but past about 1.3 the arms stretch to reach. Pistols are not affected. Does not change where you hit."
+            t("ironDist_tip", "How far in front of your eye the gun sits when aiming down sights. Higher = smaller front sight, more of the target visible and less of your hands near the camera, but past about 1.3 the arms stretch to reach. Pistols are not affected. Does not change where you hit.")
         );
         tog(
             "bipodAuto",
-            "Deploy bipods automatically",
+            t("bipodAuto", "Deploy bipods automatically"),
             var1,
             true,
-            "Guns with a bipod (Guns of Marz, Gael's Gun Store, VFE M60) put it down by the gun pack's own action when you go prone or rest the gun on something, and fold it when you walk off. The Bipod key in Options > Keybinds toggles it by hand."
+            t("bipodAuto_tip", "Guns with a bipod (Guns of Marz, Gael's Gun Store, VFE M60) put it down by the gun pack's own action when you go prone or rest the gun on something, and fold it when you walk off. The Bipod key in Options > Keybinds toggles it by hand.")
         );
         tog(
             "presenceOthers",
-            "Other players' guns collide too",
+            t("presenceOthers", "Other players' guns collide too"),
             var2,
             true,
-            "Other players' guns also give way at walls, doors and furniture on your screen. Worked out on your own game from what it already knows about them (no network traffic, nothing needed on the server); players who run this mod see yours the same way. Up to 12 nearest aiming players within 40 tiles."
+            t("presenceOthers_tip", "Other players' guns also give way at walls, doors and furniture on your screen. Worked out on your own game from what it already knows about them (no network traffic, nothing needed on the server); players who run this mod see yours the same way. Up to 12 nearest aiming players within 40 tiles.")
         );
-        num("presenceStart", "Collision start distance (cm)", var2, 0.0F, 20.0F, 1.0F, 8.0F, "How far in front of an obstacle the muzzle starts giving way.");
-        num("presenceStrength", "Compressed pose strength", var2, 0.5F, 1.5F, 0.05F, 1.0F, "How far the gun pulls back and rises when it meets something.");
+        num(
+            "presenceStart",
+            t("presenceStart", "Collision start distance (cm)"),
+            var2,
+            0.0F,
+            20.0F,
+            1.0F,
+            8.0F,
+            t("presenceStart_tip", "How far in front of an obstacle the muzzle starts giving way.")
+        );
+        num(
+            "presenceStrength",
+            t("presenceStrength", "Compressed pose strength"),
+            var2,
+            0.5F,
+            1.5F,
+            0.05F,
+            1.0F,
+            t("presenceStrength_tip", "How far the gun pulls back and rises when it meets something.")
+        );
         num(
             "presenceSmoothing",
-            "Collision smoothing",
+            t("presenceSmoothing", "Collision smoothing"),
             var2,
             0.5F,
             2.0F,
             0.05F,
             1.0F,
-            "Lower = snappier, higher = softer movement into and out of the compressed pose."
+            t("presenceSmoothing_tip", "Lower = snappier, higher = softer movement into and out of the compressed pose.")
         );
         tog(
             "lowReady",
-            "Low ready when not aiming (first person)",
+            t("lowReady", "Low ready when not aiming (first person)"),
             var2,
             false,
-            "Lowers the muzzle a little while you hold a firearm without aiming. Off by default."
+            t("lowReady_tip", "Lowers the muzzle a little while you hold a firearm without aiming. Off by default.")
         );
-        num("lowReadyAmount", "Low ready amount", var2, 0.1F, 1.0F, 0.05F, 0.5F, null);
-        num("lensSize", "Scope lens size on screen", var3, 0.5F, 1.1F, 0.02F, 0.84F, null);
-        num("brightness", "Reticle brightness", var3, 0.2F, 1.5F, 0.05F, 1.0F, null);
+        num(
+            "lowReadyAmount",
+            t("lowReadyAmount", "Low ready amount"),
+            var2,
+            0.1F,
+            1.0F,
+            0.05F,
+            0.5F,
+            null
+        );
+        num(
+            "lensSize",
+            t("lensSize", "Scope lens size on screen"),
+            var3,
+            0.5F,
+            1.1F,
+            0.02F,
+            0.84F,
+            null
+        );
+        num(
+            "brightness",
+            t("brightness", "Reticle brightness"),
+            var3,
+            0.2F,
+            1.5F,
+            0.05F,
+            1.0F,
+            null
+        );
         cho(
             "color",
-            "Illuminated reticle colour",
+            t("color", "Illuminated reticle colour"),
             var3,
             new String[]{"red", "green", "amber", "black"},
-            new String[]{"Red", "Green", "Amber", "Black"},
+            new String[]{t("color_c0", "Red"), t("color_c1", "Green"), t("color_c2", "Amber"), t("color_c3", "Black")},
             1,
             null
         );
         tog(
             "pipScopes",
-            "Picture-in-picture scopes and sights",
+            t("pipScopes", "Picture-in-picture scopes and sights"),
             var3,
             true,
-            "Scopes show their magnified view inside the scope's glass, and red dots / holo sights show the world clearly through their window with the lit reticle, while the rest of the screen, the gun and your hands stay normal. Renders the world a second time while aiming through an optic, so it costs some frame rate. Off: magnified scopes magnify the whole first-person view behind a lens mask. If it ever fails it switches itself off and the classic view is used."
+            t("pipScopes_tip", "Scopes show their magnified view inside the scope's glass, and red dots / holo sights show the world clearly through their window with the lit reticle, while the rest of the screen, the gun and your hands stay normal. Renders the world a second time while aiming through an optic, so it costs some frame rate. Off: magnified scopes magnify the whole first-person view behind a lens mask. If it ever fails it switches itself off and the classic view is used.")
         );
         cho(
             "pipQuality",
-            "Picture-in-picture quality",
+            t("pipQuality", "Picture-in-picture quality"),
             var3,
             new String[]{"high", "mid", "low"},
-            new String[]{"High", "Mid (default)", "Low"},
+            new String[]{t("pipQuality_c0", "High"), t("pipQuality_c1", "Mid (default)"), t("pipQuality_c2", "Low")},
             2,
-            "How much work the view inside scopes and sights costs. All levels only draw the part of the world the lens shows. High: everything, every frame (rain and object outlines in the lens too). Mid: no rain particles or outlines inside the lens. Low: like Mid, but the lens picture is redrawn every other frame (can lag a little when turning fast)."
+            t("pipQuality_tip", "How much work the view inside scopes and sights costs. All levels only draw the part of the world the lens shows. High: everything, every frame (rain and object outlines in the lens too). Mid: no rain particles or outlines inside the lens. Low: like Mid, but the lens picture is redrawn every other frame (can lag a little when turning fast).")
         );
         tog(
             "variableZoom",
-            "Variable zoom on high-power scopes",
+            t("variableZoom", "Variable zoom on high-power scopes"),
             var4,
             true,
-            "Scopes of 4x and up zoom in steps: an 8x goes 2x / 4x / 8x, a 6x 1.5x / 3x / 6x, a 4x 2x / 4x. Optics registered with their own zoom levels always use them."
+            t("variableZoom_tip", "Scopes of 4x and up zoom in steps: an 8x goes 2x / 4x / 8x, a 6x 1.5x / 3x / 6x, a 4x 2x / 4x. Optics registered with their own zoom levels always use them.")
         );
-        tog("wheelZoom", "Mouse wheel changes scope zoom", var4, true, "While looking through a variable scope: wheel up zooms in, wheel down zooms out.");
+        tog(
+            "wheelZoom",
+            t("wheelZoom", "Mouse wheel changes scope zoom"),
+            var4,
+            true,
+            t("wheelZoom_tip", "While looking through a variable scope: wheel up zooms in, wheel down zooms out.")
+        );
         tog(
             "scopeHud",
-            "Show zoom and zero when changed",
+            t("scopeHud", "Show zoom and zero when changed"),
             var4,
             true,
-            "A small readout in the lower right corner for a moment after you change the zoom or the zero."
+            t("scopeHud_tip", "A small readout in the lower right corner for a moment after you change the zoom or the zero.")
         );
-        tog("developer", "Developer / calibration mode", var5, false, "Enables the calibration window, extra logging and the validator.");
         tog(
-            "presenceDebug",
-            "Debug weapon collision (needs developer mode)",
+            "developer",
+            t("developer", "Developer / calibration mode"),
             var5,
             false,
-            "Shows the weapon's measured length, its rear, pivot and muzzle, the probe hit, the obstruction amount and the pose on screen, and logs state changes."
+            t("developer_tip", "Enables the calibration window, extra logging and the validator.")
+        );
+        tog(
+            "presenceDebug",
+            t("presenceDebug", "Debug weapon collision (needs developer mode)"),
+            var5,
+            false,
+            t("presenceDebug_tip", "Shows the weapon's measured length, its rear, pivot and muzzle, the probe hit, the obstruction amount and the pose on screen, and logs state changes.")
         );
     }
 
