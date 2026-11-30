@@ -168,9 +168,21 @@ public final class Pip {
     private static volatile float mainBetween;
     private static volatile boolean mainCaptured;
     private static boolean notCapturedLogged;
-    // 1.8.11: one-shot red dot check (near plane, eye to glass, lens vs main pixel under the window)
-    private static boolean reflexDiagDone;
+    // 1.8.11: red dot check (near plane, eye to glass, lens vs main pixel under the window)
+    // 1.8.12: up to REFLEX_DIAG_MAX checks, REFLEX_DIAG_GAP_MS apart, so different backgrounds get sampled;
+    // also reads the projection Viewpoint really used in the lens pass and marks the lens target first
+    static final int REFLEX_DIAG_MAX = 3;
+    static final long REFLEX_DIAG_GAP_MS = 4000L;
+    private static int reflexDiagCount;
+    private static long reflexDiagAt;
+    private static boolean reflexDiagMarked;
     private static float diagGlass;
+    private static final float[] DIAG_REL = new float[3];
+    private static Field fFcJitProj;
+    private static Field fFcWidthD;
+    private static Field fFcHeightD;
+    private static Field fFcUpscaled;
+    private static boolean fcDiagBound;
     private static int passQ;
     private static int[] passSc;
     private static int passW;
@@ -260,6 +272,9 @@ public final class Pip {
                     float var14 = var12[1] - var9[1];
                     float var15 = var12[2] - var9[2];
                     diagGlass = (float)Math.sqrt(var13 * var13 + var14 * var14 + var15 * var15);
+                    DIAG_REL[0] = var13;
+                    DIAG_REL[1] = var14;
+                    DIAG_REL[2] = var15;
                     var11 = Math.max(
                         0.05F, Math.min(1.0F, (float)Math.sqrt(var13 * var13 + var14 * var14 + var15 * var15) + reflexDepth * 1.5F + 0.03F + ADS.P.pipDepth)
                     );
@@ -345,6 +360,17 @@ public final class Pip {
                         GL11.glEnable(3089);
                     }
 
+                    reflexDiagMarked = false;
+                    if (var10 && reflexDiagDue()) {
+                        // 1.8.12 check: fill the lens target with magenta first, so pixels the pass never wrote show up as 255,0,255
+                        float[] clearRgba = new float[4];
+                        GL11.glGetFloatv(3106, clearRgba);
+                        GL11.glClearColor(1.0F, 0.0F, 1.0F, 1.0F);
+                        GL11.glClear(16384);
+                        GL11.glClearColor(clearRgba[0], clearRgba[1], clearRgba[2], clearRgba[3]);
+                        reflexDiagMarked = true;
+                    }
+
                     passQ = var51;
                     passSc = var18;
                     passW = var3;
@@ -416,9 +442,11 @@ public final class Pip {
                     return;
                 }
 
-                if (var10 && !reflexDiagDone) {
-                    reflexDiagDone = true;
-                    reflexDiag(var23, var24, var3, var4, var20, var21, var50, var11, var7);
+                if (var10 && reflexDiagMarked) {
+                    reflexDiagMarked = false;
+                    reflexDiagCount++;
+                    reflexDiagAt = System.currentTimeMillis();
+                    reflexDiag(var23, var24, var3, var4, var20, var21, var50, var11, var7, var1, var8);
                 }
 
                 composite(var23, var24, var3, var4, var48, var7, var8, var9, var5, var6, var49, var50);
@@ -563,40 +591,109 @@ public final class Pip {
     }
 
     /**
-     * 1.8.11: one log line the first time a red dot / holo window is drawn. Tells whether the lens picture under the
-     * window is the world (same as the main frame there) or the sight's own glass (near plane not clipping it), and
-     * whether Viewpoint's projection still has the depth layout the lens pass rewrites (m22/m32).
+     * 1.8.11: one log line the first time a red dot / holo window is drawn.
+     * 1.8.12: up to REFLEX_DIAG_MAX lines. Before the pass the lens target is filled with magenta, then three points
+     * are read from the lens target and from the screen: the window centre, the top centre and the left middle of the
+     * view (both outside the gun). It also reads the projection Viewpoint actually used inside the lens pass
+     * (FrameContext.jitteredProjection) and the eye-axis distance to the drawn sight, and prints a short verdict:
+     *   near applied / NOT applied  - whether the lens pass really used our near plane
+     *   world same / differs        - whether the lens target outside the gun matches the screen (world drawn)
+     *   window written / NOT written - whether the pass wrote the window area at all (magenta left = not written)
      */
-    private static void reflexDiag(int var0, int var1, int var2, int var3, int var4, int var5, int var6, float var7, Matrix4f var8) {
+    static boolean reflexDiagDue() {
+        return reflexDiagCount < REFLEX_DIAG_MAX && System.currentTimeMillis() - reflexDiagAt >= REFLEX_DIAG_GAP_MS;
+    }
+
+    private static void reflexDiag(
+        int var0, int var1, int var2, int var3, int var4, int var5, int var6, float var7, Matrix4f var8, Object var9, Matrix4f var10
+    ) {
         try {
-            float var9 = ADS.ovWinX;
-            float var10 = ADS.ovWinY;
-            int var11 = Math.max(0, Math.min(var4 - 1, (int)(var9 * var4 / Math.max(1, var2))));
-            int var12 = Math.max(0, Math.min(var5 - 1, (int)((var3 - var10) * var5 / Math.max(1, var3))));
-            int var13 = Math.max(0, Math.min(var2 - 1, (int)var9));
-            int var14 = Math.max(0, Math.min(var3 - 1, (int)(var3 - var10)));
-            ByteBuffer var15 = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
-            GL30.glBindFramebuffer(36008, fbo);
-            GL11.glReadPixels(var11, var12, 1, 1, 6408, 5121, var15);
-            String var16 = rgb(var15);
-            var15.clear();
-            GL30.glBindFramebuffer(36008, var6);
-            GL11.glReadPixels(var0 + var13, var1 + var14, 1, 1, 6408, 5121, var15);
-            String var17 = rgb(var15);
-            float var18 = (400.0F + var7) / (var7 - 400.0F);
-            float var19 = 800.0F * var7 / (var7 - 400.0F);
+            float var11 = ADS.ovWinX;
+            float var12 = ADS.ovWinY;
+            float[][] var13 = new float[][]{{var11, var12}, {var2 * 0.5F, var3 * 0.08F}, {var2 * 0.08F, var3 * 0.5F}};
+            String[] var14 = new String[3];
+            String[] var15 = new String[3];
+            int[][] var16 = new int[3][];
+            int[][] var17 = new int[3][];
+            ByteBuffer var18 = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
+
+            for (int var19 = 0; var19 < 3; var19++) {
+                float var20 = var13[var19][0];
+                float var21 = var13[var19][1];
+                int var22 = Math.max(0, Math.min(var4 - 1, (int)(var20 * var4 / Math.max(1, var2))));
+                int var23 = Math.max(0, Math.min(var5 - 1, (int)((var3 - var21) * var5 / Math.max(1, var3))));
+                int var24 = Math.max(0, Math.min(var2 - 1, (int)var20));
+                int var25 = Math.max(0, Math.min(var3 - 1, (int)(var3 - var21)));
+                var18.clear();
+                GL30.glBindFramebuffer(36008, fbo);
+                GL11.glReadPixels(var22, var23, 1, 1, 6408, 5121, var18);
+                var16[var19] = px(var18);
+                var14[var19] = rgb(var18);
+                var18.clear();
+                GL30.glBindFramebuffer(36008, var6);
+                GL11.glReadPixels(var0 + var24, var1 + var25, 1, 1, 6408, 5121, var18);
+                var17[var19] = px(var18);
+                var15[var19] = rgb(var18);
+            }
+
+            float var26 = (400.0F + var7) / (var7 - 400.0F);
+            float var27 = 800.0F * var7 / (var7 - 400.0F);
+            String var28 = "unknown";
+            float var29 = Float.NaN;
+            String var30 = "?";
+            try {
+                if (!fcDiagBound) {
+                    fcDiagBound = true;
+                    Class var31 = var9.getClass();
+                    fFcJitProj = acc(var31.getField("jitteredProjection"));
+                    fFcWidthD = acc(var31.getDeclaredField("width"));
+                    fFcHeightD = acc(var31.getDeclaredField("height"));
+                    fFcUpscaled = acc(var31.getDeclaredField("upscaled"));
+                }
+
+                if (fFcJitProj != null) {
+                    Matrix4f var32 = (Matrix4f)fFcJitProj.get(var9);
+                    float var33 = var32.m22() - 1.0F;
+                    var29 = Math.abs(var33) > 1.0E-6F ? var32.m32() / var33 : Float.NaN;
+                    var28 = String.format(Locale.ROOT, "m22 %.4f m32 %.4f -> near %.3f m", var32.m22(), var32.m32(), var29);
+                    var30 = fFcWidthD.getInt(var9) + "x" + fFcHeightD.getInt(var9) + (fFcUpscaled.getBoolean(var9) ? " upscaled" : "");
+                }
+            } catch (Throwable var34) {
+                var28 = "unreadable (" + var34.getClass().getSimpleName() + ")";
+            }
+
+            Vector3f var35 = var10.transformDirection(new Vector3f(DIAG_REL[0], DIAG_REL[1], DIAG_REL[2]));
+            float var36 = -var35.z;
+            String var37 = Float.isNaN(var29) ? "near unknown" : (Math.abs(var29 - var7) <= Math.max(0.01F, var7 * 0.05F) ? "near applied" : "near NOT applied");
+            boolean var38 = close(var16[1], var17[1]) && close(var16[2], var17[2]);
+            boolean var39 = isMagenta(var16[0]);
             Log.info(
                 String.format(
                     Locale.ROOT,
-                    "PiP red dot check: near %.3f m, eye to drawn sight %.3f m, window depth %.3f m | projection m22 %.4f m32 %.4f (Viewpoint) -> %.4f %.4f (lens pass) | window at (%.0f,%.0f): lens pixel %s, main pixel %s",
-                    var7, diagGlass, reflexDepth, var8.m22(), var8.m32(), var18, var19, var9, var10, var16, var17
+                    "PiP red dot check %d/%d: %s, world %s, window %s | planned near %.3f m (m22 %.4f m32 %.4f), lens pass used %s | drawn sight %.3f m from the eye, %.3f m along the view axis, window depth %.3f m | Viewpoint projection m22 %.4f m32 %.4f | pass %dx%d of %dx%d, Viewpoint frame %s | lens/screen pixels: window (%.0f,%.0f) %s / %s, top %s / %s, left %s / %s",
+                    reflexDiagCount, REFLEX_DIAG_MAX, var37, var38 ? "same" : "differs", var39 ? "NOT written" : "written",
+                    var7, var26, var27, var28, diagGlass, var36, reflexDepth, var8.m22(), var8.m32(), var4, var5, var2, var3, var30,
+                    var11, var12, var14[0], var15[0], var14[1], var15[1], var14[2], var15[2]
                 )
             );
-        } catch (Throwable var20) {
-            Log.info("PiP red dot check failed: " + var20);
+        } catch (Throwable var40) {
+            Log.info("PiP red dot check failed: " + var40);
         } finally {
             GL30.glBindFramebuffer(36008, var6);
         }
+    }
+
+    private static int[] px(ByteBuffer var0) {
+        return new int[]{var0.get(0) & 255, var0.get(1) & 255, var0.get(2) & 255};
+    }
+
+    /** Same colour within a small tolerance (TAA / dithering can move a pixel by a few levels). */
+    static boolean close(int[] var0, int[] var1) {
+        return Math.abs(var0[0] - var1[0]) <= 12 && Math.abs(var0[1] - var1[1]) <= 12 && Math.abs(var0[2] - var1[2]) <= 12;
+    }
+
+    static boolean isMagenta(int[] var0) {
+        return var0[0] >= 240 && var0[1] <= 15 && var0[2] >= 240;
     }
 
     private static String rgb(ByteBuffer var0) {
