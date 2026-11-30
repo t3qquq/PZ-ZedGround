@@ -245,6 +245,15 @@ public final class AdsPatches {
         }
     }
 
+    /** 1.8.10: Viewpoint 0.1.7 passes the frame's game state and model blend to begin; the lens pass reuses them. */
+    @Patch(className = "viewpoint.render.WorldRenderer", methodName = "begin")
+    public static class PipMainBegin {
+        @OnEnter
+        public static void enter(@Argument(1) long var0, @Argument(2) float var1) {
+            Pip.mainBegin(var0, var1);
+        }
+    }
+
     @Patch(className = "viewpoint.SceneDrawer", methodName = "drawFrame")
     public static class PipFrame {
         @OnExit

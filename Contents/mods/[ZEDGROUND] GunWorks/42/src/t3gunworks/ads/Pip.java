@@ -161,6 +161,13 @@ public final class Pip {
     private static boolean lastPassOk;
     private static boolean lastReflex;
     static volatile boolean inPass;
+    // 1.8.10: Viewpoint 0.1.7 begin(scene, state, between, view, eye...) - the main frame's game state number and
+    // model blend, kept by AdsPatches.PipMainBegin so the lens pass draws models at the same moment as the screen
+    private static boolean beginWithState;
+    private static volatile long mainState;
+    private static volatile float mainBetween;
+    private static volatile boolean mainCaptured;
+    private static boolean notCapturedLogged;
     private static int passQ;
     private static int[] passSc;
     private static int passW;
@@ -192,15 +199,35 @@ public final class Pip {
         return var1 == null ? 0.0F : var1[0];
     }
 
+    /** Called on entry of WorldRenderer.begin (Viewpoint 0.1.7+): keeps the main frame's arguments, ignores the lens pass. */
+    public static void mainBegin(long var0, float var2) {
+        if (!inPass) {
+            mainState = var0;
+            mainBetween = var2;
+            mainCaptured = true;
+        }
+    }
+
     static boolean wanted() {
         return !broken && ADS.pipActive();
     }
 
     public static void afterDrawFrame(Object var0) {
         drewLastFrame = false;
+        boolean var52 = mainCaptured;
+        mainCaptured = false;
         if (wanted() && var0 != null) {
             try {
                 bind(var0);
+                if (beginWithState && !var52) {
+                    if (!notCapturedLogged) {
+                        notCapturedLogged = true;
+                        Log.info("PiP: main frame state not captured yet - lens pass skipped");
+                    }
+
+                    return;
+                }
+
                 if (fSdFailed.getBoolean(null)) {
                     return;
                 }
@@ -320,7 +347,9 @@ public final class Pip {
                     passH = var4;
                     var41 = System.nanoTime();
                     inPass = true;
-                    if ((Boolean)mBegin.invoke(null, var6, var8, var9[0], var9[1], var9[2])) {
+                    if ((Boolean)(beginWithState
+                        ? mBegin.invoke(null, var6, mainState, mainBetween, var8, var9[0], var9[1], var9[2])
+                        : mBegin.invoke(null, var6, var8, var9[0], var9[1], var9[2]))) {
                         if (var51 >= 2 || var17) {
                             mOutlines.invoke(null);
                         }
@@ -1420,7 +1449,16 @@ public final class Pip {
             fFrameScene = acc(var5.getField("scene"));
             Class var6 = VP.cls("viewpoint.render.SceneData");
             fSceneProj = acc(var6.getField("projection"));
-            mBegin = acc(var1.getMethod("begin", var6, Matrix4f.class, float.class, float.class, float.class));
+            try {
+                // Viewpoint 0.1.7: begin(scene, frame state, model blend, view, eye x/y/z)
+                mBegin = acc(var1.getMethod("begin", var6, long.class, float.class, Matrix4f.class, float.class, float.class, float.class));
+                beginWithState = true;
+            } catch (NoSuchMethodException var9) {
+                // Viewpoint 0.1.6: begin(scene, view, eye x/y/z)
+                mBegin = acc(var1.getMethod("begin", var6, Matrix4f.class, float.class, float.class, float.class));
+                beginWithState = false;
+            }
+
             mOutlines = acc(var1.getMethod("drawOutlines"));
             mTranslucent = acc(var1.getMethod("drawTranslucent", var6));
 
@@ -1432,7 +1470,7 @@ public final class Pip {
 
             mWeather = acc(var1.getMethod("drawWeather", var6, float.class, float.class, float.class));
             mFinish = acc(var1.getMethod("finish", var6));
-            Log.info("PiP scope: Viewpoint renderer bound");
+            Log.info("PiP scope: Viewpoint renderer bound (" + (beginWithState ? "begin with frame state" : "legacy begin") + ")");
         }
     }
 
