@@ -118,7 +118,7 @@ public final class Options {
     private static void cho(String var0, String var1, String var2, String[] var3, String[] var4, int var5, String var6) throws Exception {
         Object var7 = mChoice.invoke(null, "gwads." + var0, var1, sec(var2), var3, var5 - 1);
         if (var4 != null) {
-            mShownAs.invoke(var7, var4);
+            mShownAs.invoke(var7, (Object) var4);
         }
 
         if (var6 != null) {
