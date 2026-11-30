@@ -36,6 +36,7 @@ local function glowTex(name)
 end
 
 local state = {}
+local OUT_DIM = 0.6   -- 1.8.11: how dark the view around a magnified scope lens is (must match lens_ring.png corners)
 
 function GWADSOverlay:new()
     local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
@@ -75,17 +76,19 @@ function GWADSOverlay:drawScope(p, k)
     local r = R * (0.72 + 0.28 * eb)                 -- the visible exit pupil shrinks when misaligned
     local w, h = self.width, self.height
     local a = k
-    -- black outside the lens. Whole pixels, and each rect reaches 3 px under the lens ring: the ring
-    -- texture's outermost texels filter to transparent, which left see-through seams when the lens moved.
+    -- 1.8.11 (ZEDGROUND): the world stays visible around the lens, dimmed (PUBG), instead of black.
+    -- lens_ring carries the same dim in its corners as the rects outside it, and the rects stop exactly at the
+    -- ring's box: overlapping them (the old 3 px) darkened the overlap twice and drew a square at partial alpha.
     local x0, y0 = math.floor(cx - r), math.floor(cy - r)
     local x1, y1 = math.ceil(cx + r), math.ceil(cy + r)
-    local o = 3
-    self:drawRect(0, 0, w, math.max(0, y0 + o), a, 0, 0, 0)
-    self:drawRect(0, y1 - o, w, math.max(0, h - y1 + o), a, 0, 0, 0)
-    self:drawRect(0, y0 + o, math.max(0, x0 + o), y1 - y0 - 2 * o, a, 0, 0, 0)
-    self:drawRect(x1 - o, y0 + o, math.max(0, w - x1 + o), y1 - y0 - 2 * o, a, 0, 0, 0)
-    -- lens edge vignette (soft round mask) and reticle
-    local ring = tex("lens_mask")
+    local ring = tex("lens_ring")
+    local ao = ring and a * OUT_DIM or a
+    self:drawRect(0, 0, w, math.max(0, y0), ao, 0, 0, 0)
+    self:drawRect(0, y1, w, math.max(0, h - y1), ao, 0, 0, 0)
+    self:drawRect(0, y0, math.max(0, x0), y1 - y0, ao, 0, 0, 0)
+    self:drawRect(x1, y0, math.max(0, w - x1), y1 - y0, ao, 0, 0, 0)
+    -- eyepiece ring and reticle
+    ring = ring or tex("lens_mask")
     if ring then self:drawTextureScaled(ring, x0, y0, x1 - x0, y1 - y0, a, 1, 1, 1) end
     local ret = p.reticle and p.reticle ~= "none" and retTex(p.reticle)
     if ret and p.reticle == "dot" then
@@ -108,7 +111,7 @@ function GWADSOverlay:drawScope(p, k)
     end
     -- eye box: crescent shadow grows as the eye leaves the optic axis
     if eb < 0.999 then
-        local sh = tex("eyebox_shadow")
+        local sh = tex("eyebox_lens") or tex("eyebox_shadow")   -- 1.8.11: clipped to the glass, no box over the dimmed outside
         if sh then self:drawTextureScaled(sh, x0, y0, x1 - x0, y1 - y0, a * (1 - eb), 1, 1, 1) end
     end
 end

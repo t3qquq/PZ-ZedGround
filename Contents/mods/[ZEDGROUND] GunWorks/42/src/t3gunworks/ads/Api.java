@@ -411,7 +411,7 @@ public final class Api {
             var1.scopeSens = clamp(f(var0, "scopeSens", 1.0F), 0.1F, 3.0F);
             var1.swayAmount = clamp(f(var0, "swayAmount", 1.0F), 0.0F, 3.0F);
             var1.recoilAmount = clamp(f(var0, "recoilAmount", 1.0F), 0.0F, 3.0F);
-            var1.lensSize = clamp(f(var0, "lensSize", 0.84F), 0.3F, 1.2F);
+            var1.lensSize = clamp(f(var0, "lensSize", 0.92F), 0.3F, 1.2F);
             var1.reliefMul = clamp(f(var0, "ironDistance", 1.0F), 0.8F, 1.6F);
             var1.zoomMul = clamp(f(var0, "scopeZoom", 1.5F), 1.0F, 2.5F);
             var1.pip = b(var0, "pip", true);

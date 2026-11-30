@@ -168,6 +168,9 @@ public final class Pip {
     private static volatile float mainBetween;
     private static volatile boolean mainCaptured;
     private static boolean notCapturedLogged;
+    // 1.8.11: one-shot red dot check (near plane, eye to glass, lens vs main pixel under the window)
+    private static boolean reflexDiagDone;
+    private static float diagGlass;
     private static int passQ;
     private static int[] passSc;
     private static int passW;
@@ -256,6 +259,7 @@ public final class Pip {
                     float var13 = var12[0] - var9[0];
                     float var14 = var12[1] - var9[1];
                     float var15 = var12[2] - var9[2];
+                    diagGlass = (float)Math.sqrt(var13 * var13 + var14 * var14 + var15 * var15);
                     var11 = Math.max(
                         0.05F, Math.min(1.0F, (float)Math.sqrt(var13 * var13 + var14 * var14 + var15 * var15) + reflexDepth * 1.5F + 0.03F + ADS.P.pipDepth)
                     );
@@ -412,6 +416,11 @@ public final class Pip {
                     return;
                 }
 
+                if (var10 && !reflexDiagDone) {
+                    reflexDiagDone = true;
+                    reflexDiag(var23, var24, var3, var4, var20, var21, var50, var11, var7);
+                }
+
                 composite(var23, var24, var3, var4, var48, var7, var8, var9, var5, var6, var49, var50);
                 drewLastFrame = true;
             } catch (Throwable var47) {
@@ -551,6 +560,47 @@ public final class Pip {
             float[] var1 = geom;
             FRAME_GEOM.put(var0, var1 != null ? var1 : NO_GEOM);
         }
+    }
+
+    /**
+     * 1.8.11: one log line the first time a red dot / holo window is drawn. Tells whether the lens picture under the
+     * window is the world (same as the main frame there) or the sight's own glass (near plane not clipping it), and
+     * whether Viewpoint's projection still has the depth layout the lens pass rewrites (m22/m32).
+     */
+    private static void reflexDiag(int var0, int var1, int var2, int var3, int var4, int var5, int var6, float var7, Matrix4f var8) {
+        try {
+            float var9 = ADS.ovWinX;
+            float var10 = ADS.ovWinY;
+            int var11 = Math.max(0, Math.min(var4 - 1, (int)(var9 * var4 / Math.max(1, var2))));
+            int var12 = Math.max(0, Math.min(var5 - 1, (int)((var3 - var10) * var5 / Math.max(1, var3))));
+            int var13 = Math.max(0, Math.min(var2 - 1, (int)var9));
+            int var14 = Math.max(0, Math.min(var3 - 1, (int)(var3 - var10)));
+            ByteBuffer var15 = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
+            GL30.glBindFramebuffer(36008, fbo);
+            GL11.glReadPixels(var11, var12, 1, 1, 6408, 5121, var15);
+            String var16 = rgb(var15);
+            var15.clear();
+            GL30.glBindFramebuffer(36008, var6);
+            GL11.glReadPixels(var0 + var13, var1 + var14, 1, 1, 6408, 5121, var15);
+            String var17 = rgb(var15);
+            float var18 = (400.0F + var7) / (var7 - 400.0F);
+            float var19 = 800.0F * var7 / (var7 - 400.0F);
+            Log.info(
+                String.format(
+                    Locale.ROOT,
+                    "PiP red dot check: near %.3f m, eye to drawn sight %.3f m, window depth %.3f m | projection m22 %.4f m32 %.4f (Viewpoint) -> %.4f %.4f (lens pass) | window at (%.0f,%.0f): lens pixel %s, main pixel %s",
+                    var7, diagGlass, reflexDepth, var8.m22(), var8.m32(), var18, var19, var9, var10, var16, var17
+                )
+            );
+        } catch (Throwable var20) {
+            Log.info("PiP red dot check failed: " + var20);
+        } finally {
+            GL30.glBindFramebuffer(36008, var6);
+        }
+    }
+
+    private static String rgb(ByteBuffer var0) {
+        return (var0.get(0) & 255) + "," + (var0.get(1) & 255) + "," + (var0.get(2) & 255);
     }
 
     private static void composite(

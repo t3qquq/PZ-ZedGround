@@ -16,7 +16,7 @@ GWADS.Settings = {
     key = Keyboard.KEY_V,
     speedMul = 1.0, adsSens = 0.85, scopeSens = 1.0,
     hideCrosshair = true, adsSharp = true, thirdAds = true, closeClip = true, sway = true, swayAmount = 1.0, cameraRecoil = true, recoilAmount = 1.0,
-    eyeBox = true, inertia = true, brightness = 1.0, color = 1, lensSize = 0.84, ironDistance = 1.0, scopeZoom = 1.5, pip = true, pipQuality = 2, hipSpread = true, aimPriority = true,
+    eyeBox = true, inertia = true, brightness = 1.0, color = 1, lensSize = 0.92, ironDistance = 1.0, scopeZoom = 1.5, pip = true, pipQuality = 2, hipSpread = true, aimPriority = true,
     presence = true, presenceStart = 8, presenceStrength = 1.0, presenceSmoothing = 1.0, lowReady = false, lowReadyAmount = 0.5, presenceDebug = false, presenceOthers = true,
     developer = false, calibKey = Keyboard.KEY_F9,
     variableZoom = true, wheelZoom = true, zoomInKey = 0, zoomOutKey = 0,

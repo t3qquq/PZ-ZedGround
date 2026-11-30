@@ -705,7 +705,9 @@ public final class ADS {
     }
 
     static boolean pipNow() {
-        return S.pip && !Pip.broken && P.mode == 2 && VP.firstPerson();
+        // 1.8.11 (ZEDGROUND): picture-in-picture only for unmagnified optics (red dot / holo window). Magnified scopes
+        // zoom the whole view behind the lens, like PUBG, instead of a small zoomed circle in an unzoomed view.
+        return S.pip && !Pip.broken && P.mode == 2 && P.mag < 1.9F && VP.firstPerson();
     }
 
     static boolean pipActive() {
@@ -2650,7 +2652,7 @@ public final class ADS {
         volatile boolean steady = true;
         volatile boolean rest = true;
         volatile float steadyZoom = 1.2F;
-        volatile float lensSize = 0.84F;
+        volatile float lensSize = 0.92F;
         volatile float zoomMul = 1.5F;
         volatile float reliefMul = 1.0F;
         volatile boolean pip = true;

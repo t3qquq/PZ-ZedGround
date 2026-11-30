@@ -288,7 +288,7 @@ public final class Options {
             0.5F,
             1.1F,
             0.02F,
-            0.84F,
+            0.92F,
             null
         );
         num(
