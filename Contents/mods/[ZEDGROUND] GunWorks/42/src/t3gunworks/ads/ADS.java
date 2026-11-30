@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 import org.joml.Matrix3f;
+import t3gunworks.config.BallisticsConfig;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -51,6 +52,7 @@ public final class ADS {
     static volatile int restShared;
     private static boolean steadyLock;
     private static boolean steadyLogged;
+    private static boolean ironMagLogged;
     static final float BREATH_HOLD = 5.0F;
     static final float BREATH_REFILL = 6.0F;
     static final float STEADY_SWAY_CUT = 0.88F;
@@ -622,7 +624,17 @@ public final class ADS {
             float var3 = var2 ? (float)Math.toRadians(var0) : var0;
             float var4 = viewE();
             float var5;
-            if (P.mode != 2 || pipNow() && !reflexWin) {
+            if (steadyZooms()) {
+                // irons, red dots and 1x optics: fixed magnification, the same at any base FOV
+                float mag = 1.0F + ((float)BallisticsConfig.ADS_IRON_MAG - 1.0F) * var4;
+                var5 = 2.0F * (float)Math.atan(Math.tan(var3 * 0.5F) / mag);
+                if (!ironMagLogged && var4 > 0.99F) {
+                    ironMagLogged = true;
+                    Log.info(String.format(Locale.ROOT, "ADS zoom: %.2fx on %s (fov %.1f -> %.1f deg)",
+                        BallisticsConfig.ADS_IRON_MAG, P.mode == 0 ? "iron sights" : "unmagnified optic",
+                        Math.toDegrees(var3), Math.toDegrees(var5)));
+                }
+            } else if (P.mode != 2 || pipNow() && !reflexWin) {
                 var5 = var3 * (1.0F + (P.fovMul - 1.0F) * var4);
             } else {
                 float var6 = clamp01((var4 - 0.35F) / 0.65F);
@@ -718,6 +730,7 @@ public final class ADS {
     }
 
     public static void lookBefore() {
+        VpPreset.tick();
         if (eShared > 0.0F) {
             lookY0 = VP.yaw();
             lookP0 = VP.pitch();

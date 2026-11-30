@@ -7,7 +7,8 @@ damage, accuracy stats, ammo, jamming or anything the server owns.
 
   adsTime    seconds to fully raise the sights (scaled by the player's ADS speed option)
   relief     eye distance behind the sight point, weapon units (~0.55 m per unit on PZ guns)
-  fovMul     view narrowing at full ADS for irons/red dots (1 = none)
+  fovMul     view narrowing at full ADS for magnified scopes (1 = none). Irons, red dots and 1x optics
+             ignore it and use the fixed zoom BallisticsConfig.ADS_IRON_MAG (Java)
   swayMul    breathing sway scale        recoilMul  gun kick scale        kickMul  view climb scale
 climb      view climb per shot (deg)   side       sideways push (deg)   recover  share of the climb that settles back
 gunKick    visible muzzle flip (deg)   gunBack    push back (m)         hipCone  hip-fire cone half angle (deg)

@@ -91,6 +91,7 @@ public final class BallisticsConfig {
     public static final double ADS_SPREAD_SCALE = 0.0;          // random dispersion on top of ADS's simulated hold (0: the hold decides)
     public static final double ADS_RAISE_SPEED = 1.0;
     public static final double ADS_STEADY_ZOOM = 1.2;           // zoom while holding the breath with iron sights / red dots
+    public static final double ADS_IRON_MAG = 1.5;              // view magnification at full ADS with iron sights / red dots / 1x optics
 
     /** Physical constants that are not worth a setting. */
     public static final double GRAVITY = 9.81;           // m/s^2
