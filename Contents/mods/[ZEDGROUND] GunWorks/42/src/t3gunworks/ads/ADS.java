@@ -141,8 +141,10 @@ public final class ADS {
     static volatile float ovLensY;
     static volatile float ovLensR;
     // 1.8.15: angular size of the scope's eyepiece (tan of its half-angle from the eye), smoothed; 0 = not measured yet
+    // 1.8.16: measured from the lens the picture-in-picture really draws (Pip.composite), kept per optic so a re-measure
+    // (it runs on every zoom step) cannot drop it for a few frames and snap the view back to 1x
     static volatile float eyeTan;
-    private static float eyeTanRaw;
+    private static Object eyeTanFor;
     private static String scopeViewNote = "";
     static volatile float ovEyeBox = 1.0F;
     static volatile float ovMisalign;
@@ -683,15 +685,32 @@ public final class ADS {
     static float scopeViewMag(float baseFovRad) {
         float target = Math.max(0.2F, S.lensSize * P.lensScale * 0.5F);
         float need = (float)Math.tan(baseFovRad * 0.5F) * 2.0F * target / Math.max(1.0E-4F, eyeTan);
-        float vm = Math.max(1.0F, Math.min(effMag(), need));
-        String note = String.format(Locale.ROOT, "%.1fx/%.0f", P.mag, target * 100.0F);
-        if (!note.equals(scopeViewNote) && viewE() > 0.99F) {
+        // 1.8.16: the same view zoom at every zoom step (the scope keeps its size on screen while the wheel changes the
+        // lens); capped by the scope's full magnification, not the current step. Below that the lens zooms out (Pip floor 0.5)
+        float vm = Math.max(1.0F, Math.min(P.mag * S.zoomMul, need));
+        String note = String.format(Locale.ROOT, "%.1fx/%.0f/%.1f", P.mag, target * 100.0F, vm);
+        if (!note.equals(scopeViewNote)) {
             scopeViewNote = note;
             Log.info(String.format(Locale.ROOT,
                 "PiP scope view: eyepiece %.2f deg wide from the eye -> view zoom %.2fx so it fills %.0f%% of the screen height, lens %.2fx, total %.1fx",
                 Math.toDegrees(Math.atan(eyeTan)) * 2.0, vm, target * 200.0F, effMag() / vm, effMag()));
         }
         return vm;
+    }
+
+    /** 1.8.16: called by Pip.composite with the eyepiece radius over its depth (tan of the half-angle), magnified scopes only. */
+    static void noteEyepiece(float t) {
+        if (!(t > 1.0E-4F) || !(t < 2.0F)) {
+            return;
+        }
+
+        Object key = P.weaponId + "|" + P.opticIdStr;
+        if (!key.equals(eyeTanFor) || !(eyeTan > 0.0F)) {
+            eyeTanFor = key;
+            eyeTan = t;
+        } else {
+            eyeTan += (t - eyeTan) * 0.1F;
+        }
     }
 
     static float effMag() {
@@ -2465,14 +2484,7 @@ public final class ADS {
         ovWinX = var14[0];
         ovWinY = var14[1];
         ovWinR = var17 > 0.001F ? var3 * 1.5F / var17 / var9 * (var5 * 0.5F) : 0.0F;
-        // 1.8.15: the eyepiece's angular size does not depend on the view zoom; smoothed so a frame of misalignment
-        // while the gun comes up cannot pump the zoom (0.85 = the eyepiece share of the window, as below)
-        if (tubeEyeR > 0.0F && var17 > 0.001F) {
-            eyeTanRaw = 0.85F * var3 * 1.5F / var17;
-            eyeTan = eyeTan <= 0.0F ? eyeTanRaw : eyeTan + (eyeTanRaw - eyeTan) * 0.15F;
-        } else if (tubeEyeR <= 0.0F) {
-            eyeTan = 0.0F;
-        }
+
         float var18 = ovMisalign;
         ovEyeBox = S.eyeBox ? clamp01(1.0F - Math.max(0.0F, var18 - 0.15F) / 2.2F) : 1.0F;
         ovLensX = var15;

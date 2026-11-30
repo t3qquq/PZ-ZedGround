@@ -286,8 +286,11 @@ public final class Pip {
                 }
 
                 float var48 = var10 ? 1.0F : ADS.pipZoom() * ADS.P.pipZoom;
-                if (!(var48 > 1.0F)) {
-                    var48 = 1.0F;
+                // 1.8.16: a magnified scope keeps one view zoom at every zoom step, so on its lowest steps the lens can
+                // show a wider view than the screen around it
+                float zoomFloor = !var10 && ADS.P.mag >= 1.9F ? 0.5F : 1.0F;
+                if (!(var48 > zoomFloor)) {
+                    var48 = zoomFloor;
                 }
 
                 ensureTargets(var3, var4);
@@ -815,6 +818,9 @@ public final class Pip {
                 var16 = var0 + (V4.x / V4.w * 0.5F + 0.5F) * var2;
                 var17 = var1 + (V4.y / V4.w * 0.5F + 0.5F) * var3;
                 var18 = var25[6] / V4.w * var5.m11() * 0.5F * var3;
+                if (!var27) {
+                    ADS.noteEyepiece(var25[6] / V4.w);
+                }
                 var21 = (var25.length > 7 ? var25[7] : var25[6]) / V4.w * var5.m11() * 0.5F * var3;
                 V4.set(var25[3], var25[4], var25[5], 0.0F);
                 VPM.transform(V4);
