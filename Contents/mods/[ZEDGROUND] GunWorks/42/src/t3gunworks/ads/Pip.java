@@ -708,10 +708,10 @@ public final class Pip {
         return var4;
     }
 
-    private static void noteOnce(String var0) {
+    private static void noteOnce(String var0, String var1) {
         if (!var0.equals(polyNote)) {
             polyNote = var0;
-            Log.info(var0);
+            Log.info(var1);
         }
     }
 
@@ -926,12 +926,13 @@ public final class Pip {
                         // window centre is outside it, the whole window is discarded and the screen keeps the sight's
                         // own glass (the grey "mosaic"). Fall back to the rectangle window in that case.
                         float var73 = polySd(polyPx, var52, var16, var17);
+                        // 1.8.14: logged when the result changes, not every frame (the distance moves with the gun)
                         if (var73 > 0.0F) {
                             polyN = 0;
-                            noteOnce(String.format(Locale.ROOT,
+                            noteOnce("bad" + var52, String.format(Locale.ROOT,
                                 "PiP: glass outline (%d points) leaves out the window centre (%.1f px outside, convex test) - rectangle window used", var52, var73));
                         } else {
-                            noteOnce(String.format(Locale.ROOT, "PiP: glass outline (%d points) holds the window centre (%.1f px inside)", var52, -var73));
+                            noteOnce("ok" + var52, String.format(Locale.ROOT, "PiP: glass outline (%d points) holds the window centre (%.1f px inside)", var52, -var73));
                         }
                     }
                 }
