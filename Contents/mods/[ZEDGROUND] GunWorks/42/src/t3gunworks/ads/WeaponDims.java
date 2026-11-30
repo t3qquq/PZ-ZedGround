@@ -156,7 +156,7 @@ final class WeaponDims {
             float var3 = Float.MAX_VALUE;
             float var4 = -Float.MAX_VALUE;
 
-            for (byte var5 = 1; var5 < var2.length; var5 += 3) {
+            for (int var5 = 1; var5 < var2.length; var5 += 3) {
                 var3 = Math.min(var3, var2[var5]);
                 var4 = Math.max(var4, var2[var5]);
             }
@@ -170,7 +170,7 @@ final class WeaponDims {
                         if (var8 != null) {
                             this.partTransform(var6, var7);
 
-                            for (byte var9 = 0; var9 + 2 < var8.length; var9 += 3) {
+                            for (int var9 = 0; var9 + 2 < var8.length; var9 += 3) {
                                 this.LO.transformPosition(this.tv.set(var8[var9], var8[var9 + 1], var8[var9 + 2]));
                                 var3 = Math.min(var3, this.tv.y);
                                 var4 = Math.max(var4, this.tv.y);
@@ -189,7 +189,7 @@ final class WeaponDims {
             float var13 = 0.0F;
             int var14 = 0;
 
-            for (byte var15 = 0; var15 + 2 < var2.length; var15 += 3) {
+            for (int var15 = 0; var15 + 2 < var2.length; var15 += 3) {
                 if (var2[var15 + 1] >= var11) {
                     var12 += var2[var15];
                     var13 += var2[var15 + 2];

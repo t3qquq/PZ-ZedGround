@@ -1887,7 +1887,7 @@ public final class ADS {
     }
 
     private static float nearestIn(float[] var0, float var1) {
-        for (byte var2 = 0; var2 + 2 < var0.length; var2 += 3) {
+        for (int var2 = 0; var2 + 2 < var0.length; var2 += 3) {
             cT.set(var0[var2], var0[var2 + 1], var0[var2 + 2]).sub(cE);
             float var3 = cT.dot(dw);
             if (!(var3 < 0.003F) && !(var3 > 0.25F) && !(var3 >= var1)) {
@@ -1937,7 +1937,7 @@ public final class ADS {
         float var5 = Float.MAX_VALUE;
         float var6 = -Float.MAX_VALUE;
 
-        for (byte var7 = 0; var7 + 2 < var1.length; var7 += 3) {
+        for (int var7 = 0; var7 + 2 < var1.length; var7 += 3) {
             var2 = Math.min(var2, var1[var7]);
             var3 = Math.max(var3, var1[var7]);
             var4 = Math.min(var4, var1[var7 + 1]);
@@ -2033,7 +2033,7 @@ public final class ADS {
             tubeVal = MeshGeo.tube(var4);
             tubeFrontY = -Float.MAX_VALUE;
 
-            for (byte var5 = 1; var5 < var4.length; var5 += 3) {
+            for (int var5 = 1; var5 < var4.length; var5 += 3) {
                 tubeFrontY = Math.max(tubeFrontY, var4[var5]);
             }
 

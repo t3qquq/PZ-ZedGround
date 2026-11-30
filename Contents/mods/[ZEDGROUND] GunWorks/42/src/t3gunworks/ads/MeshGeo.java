@@ -345,7 +345,7 @@ public final class MeshGeo {
             if (var2) {
                 float[] var5 = new float[var0.length];
 
-                for (byte var6 = 0; var6 < var0.length; var6 += 3) {
+                for (int var6 = 0; var6 < var0.length; var6 += 3) {
                     var5[var6] = -var0[var6];
                     var5[var6 + 1] = var0[var6 + 1];
                     var5[var6 + 2] = -var0[var6 + 2];
