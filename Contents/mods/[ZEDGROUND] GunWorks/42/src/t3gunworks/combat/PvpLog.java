@@ -21,7 +21,7 @@ import zombie.inventory.types.Clothing;
  * is, but its damage is vanilla's roll, not the wound the model made.
  *
  *   PvP hit: shooter="a" victim="b" weapon=Base.AssaultRifle ammo=intermediate rifle dist=34.2m (server)
- *     part=Torso_Upper result=STOPPED armour=[...] by=... impact=0.30 -> 13.3 hole=+BulletproofVest_Lynx-Green
+ *     part=Torso_Upper result=STOPPED armour=[...] by=... impact=0.30 -> 13.3 hole=+ZGBulletproofVest_Lv1_Green
  *     hp 100.0->86.7 wound=none worn=[...] killed=no
  *
  * The same line goes to console.txt / server-console.txt when the DebugLog option (or the verbose switch) is on.

@@ -238,6 +238,7 @@ public final class Hooks {
 
     public static void hitProcessEnter(Object hit, Object target) {
         try {
+            if (!t3gunworks.network.HitNesting.enter()) return; // the two-argument helper inside Hit.process
             t3gunworks.network.ServerHits.processEnter(hit, target);
         } catch (Throwable t) {
             Log.errorOnce("hitProcessEnter", t);
@@ -246,6 +247,7 @@ public final class Hooks {
 
     public static void hitProcessExit() {
         try {
+            if (!t3gunworks.network.HitNesting.exit()) return;
             if (t3gunworks.network.ServerHits.ballisticPacket()) {
                 t3gunworks.combat.TargetedWound.end();
                 t3gunworks.combat.PvpDamage.end();

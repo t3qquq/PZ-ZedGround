@@ -7,6 +7,7 @@ import t3gunworks.combat.PvpDamage;
 import t3gunworks.combat.PvpLog;
 import t3gunworks.config.BallisticsConfig;
 import t3gunworks.network.ServerHits;
+import t3gunworks.network.HitNesting;
 import t3gunworks.weapon.AmmoBallisticsResolver;
 import t3gunworks.weapon.BallisticProfile;
 import zombie.characterTextures.BloodBodyPartType;
@@ -168,13 +169,14 @@ public class PvpDamageTests {
 
         // armour levels of the ZEDGROUND Armor Pack (every colour / strap / visor variant)
         String[][] levels = {
-            {"Military_Helmet_Patriot-Green", "HELMET", "1"}, {"Military_Helmet_Patriot-Desert_NoBelts", "HELMET", "1"},
-            {"Military_Helmet_Defender-Desert", "HELMET", "2"}, {"Military_Helmet_Defender-Green_NoBelts", "HELMET", "2"},
-            {"Helmet_RysT_Lynx_UP-Green", "HELMET", "3"}, {"Helmet_RysT_Lynx_DOWN-Desert", "HELMET", "3"},
-            {"BulletproofVest_Lynx-Green", "VEST", "1"}, {"BulletproofVest_Lynx-Desert", "VEST", "1"},
-            {"BulletproofVest_Lynx_HighMobilityKit-Green", "VEST", "2"}, {"BulletproofVest_Lynx_HighMobilityKit-Desert", "VEST", "2"},
-            {"BulletproofVest_Lynx_AssaultKit-Green", "VEST", "3"}, {"BulletproofVest_Lynx_AssaultKit-Desert", "VEST", "3"},
+            {"ZGHelmet_Lv1_Green_On", "HELMET", "1"}, {"ZGHelmet_Lv1_Desert_Off", "HELMET", "1"},
+            {"ZGHelmet_Lv2_Desert_On", "HELMET", "2"}, {"ZGHelmet_Lv2_Green_Off", "HELMET", "2"},
+            {"ZGHelmet_Lv3_Green_On", "HELMET", "3"}, {"ZGHelmet_Lv3_Desert_Off", "HELMET", "3"},
+            {"ZGBulletproofVest_Lv1_Green", "VEST", "1"}, {"ZGBulletproofVest_Lv1_Desert", "VEST", "1"},
+            {"ZGBulletproofVest_Lv2_Green", "VEST", "2"}, {"ZGBulletproofVest_Lv2_Desert", "VEST", "2"},
+            {"ZGBulletproofVest_Lv3_Green", "VEST", "3"}, {"ZGBulletproofVest_Lv3_Desert", "VEST", "3"},
             {"ElbowPads_Lynx_Armored-Green", "OTHER", "0"}, {"KneePads_Lynx_Armored-Desert", "OTHER", "0"},
+            {"Military_Helmet_Patriot-Green", "OTHER", "0"}, {"BulletproofVest_Lynx-Green", "OTHER", "0"}, // old IDs are gone
             {"Vest_BulletArmy", "OTHER", "0"}, {"Hat_Army", "OTHER", "0"},
         };
         for (String[] l : levels) {
@@ -211,6 +213,16 @@ public class PvpDamageTests {
         check(ServerHits.allowedHits(1, 1, 2) == 1, "MaxHitCount 1 caps a penetrating rifle");
         check(ServerHits.allowedHits(5, 1, 2) == 3, "penetration caps a high MaxHitCount");
         check(ServerHits.allowedHits(0, 0, -1) == 1, "never below 1");
+
+        // Hit.process nesting: the two-argument helper must not restart or end the hit
+        check(HitNesting.depth() == 0, "nesting starts at 0");
+        check(HitNesting.enter(), "outer Hit.process begins the hit");
+        check(!HitNesting.enter(), "inner helper does not begin a hit");
+        check(!HitNesting.exit(), "inner helper exit does not end the hit");
+        check(HitNesting.exit(), "outer exit ends the hit");
+        check(HitNesting.depth() == 0, "back to 0");
+        check(HitNesting.exit() && HitNesting.depth() == 0, "unbalanced exit stays at 0");
+        check(HitNesting.enter() && HitNesting.exit(), "next hit begins and ends again");
 
         System.out.println("PvpDamageTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

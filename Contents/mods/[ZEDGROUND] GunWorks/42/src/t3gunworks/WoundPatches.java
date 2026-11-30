@@ -8,7 +8,8 @@ import me.zed_0xff.zombie_buddy.Patch;
  *
  *   zombie.characters.BodyDamage.BodyDamage.DamageFromWeapon(HandWeapon, int)   - -1 = random part
  *   zombie.network.fields.hit.Hit.process(IsoGameCharacter, IsoGameCharacter, HandWeapon)
- *       - applies one hit of a packet on the server (also matches the two-argument helper it calls last)
+ *       - applies one hit of a packet on the server (also matches the two-argument helper it calls last, after
+ *         the wound; network.HitNesting keeps that inner call from restarting the PvP mark)
  *   zombie.characters.BodyDamage.BodyDamage.applyDamageFromWeapon(int, float, int, float)
  *       - part, damage, damage type (6 = bullet), pain; bullet damage overflow (combat.DamageOverflow)
  *   zombie.network.fields.hit.Hit.roll(IsoGameCharacter, IsoGameCharacter, HandWeapon)

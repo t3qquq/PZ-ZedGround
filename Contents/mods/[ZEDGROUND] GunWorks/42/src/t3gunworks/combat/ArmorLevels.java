@@ -46,14 +46,14 @@ public final class ArmorLevels {
         }
     }
 
-    /** Longest prefixes first: "BulletproofVest_Lynx-" must not catch the kits. */
+    /** Armor Pack item types: ZGHelmet_Lv<level>_<colour>_<On|Off> and ZGBulletproofVest_Lv<level>_<colour>. */
     private static final String[][] TABLE = {
-        {"BulletproofVest_Lynx_AssaultKit", "VEST", "3"},
-        {"BulletproofVest_Lynx_HighMobilityKit", "VEST", "2"},
-        {"BulletproofVest_Lynx-", "VEST", "1"},
-        {"Helmet_RysT_Lynx", "HELMET", "3"},
-        {"Military_Helmet_Defender", "HELMET", "2"},
-        {"Military_Helmet_Patriot", "HELMET", "1"},
+        {"ZGBulletproofVest_Lv3_", "VEST", "3"},
+        {"ZGBulletproofVest_Lv2_", "VEST", "2"},
+        {"ZGBulletproofVest_Lv1_", "VEST", "1"},
+        {"ZGHelmet_Lv3_", "HELMET", "3"},
+        {"ZGHelmet_Lv2_", "HELMET", "2"},
+        {"ZGHelmet_Lv1_", "HELMET", "1"},
     };
 
     private ArmorLevels() {}
