@@ -93,6 +93,16 @@ public final class ADS {
     static ModelInstance hiddenInst;
     static float hiddenScale = 1.0F;
     static volatile boolean lensUp;
+    // 1.9.0: scope without the lens picture - the whole view is zoomed and the arms/gun are drawn squeezed by
+    // 1/zoom across the sight line, so the gun keeps its hip size and the scope's own (transparent) glass is the window
+    static volatile boolean modelLens;
+    static boolean modelScope;
+    static float modelLensFrac;
+    static float compressK = 1.0F;
+    private static boolean modelLensLogged;
+    private static final Matrix4f CMP = new Matrix4f();
+    private static final Vector3f cmpC = new Vector3f();
+    private static final Vector3f cmpG = new Vector3f();
     static float tubeEyeR;
     static volatile boolean reflexWin;
     static float reflexHx;
@@ -576,6 +586,16 @@ public final class ADS {
                 Presence.frame(var1, var5, var13);
                 boolean var14 = P.mode == 2 && var11 > 0.0F && t >= 0.97F && var6 && !Presence.adsBlocked();
                 lensUp = var14;
+                modelLens = var14 && !pipNow() && (modelScope || P.mag < 1.9F);
+                if (modelLens && !modelLensLogged) {
+                    modelLensLogged = true;
+                    Log.info(String.format(Locale.ROOT,
+                        "ADS model lens: weapon=%s mag=%.2f scope=%s k=%.3f lensFrac=%.3f tubeEyeR=%.4f fov %.1f -> %.1f deg",
+                        P.weaponId, P.mag, modelScope, compressK, modelLensFrac, tubeEyeR,
+                        Math.toDegrees(fovInRad), Math.toDegrees(fovOutRad)));
+                } else if (!var14) {
+                    modelLensLogged = false;
+                }
                 setWeaponHidden(null);
                 HipSpread.failsafe();
                 if (e <= 1.0E-4F) {
@@ -1369,6 +1389,21 @@ public final class ADS {
                         var47 = Math.max(tubeEyeR * 1.2F, Math.min(var47, var52));
                     }
 
+                    modelScope = var5 == 2 && P.mag >= 1.9F && !pipNow() && !reflexWin && tubeEyeR > 0.0F;
+                    compressK = 1.0F;
+                    if (modelScope) {
+                        // eyepiece sized like the lens size option on the unzoomed view; the squeeze keeps it that size
+                        float tIn = (float)Math.tan(Math.max(0.3F, fovInRad) * 0.5F);
+                        float target = Math.max(0.1F, S.lensSize * P.lensScale * 0.5F);
+                        float want = tubeEyeR * 0.85F / (2.0F * target * tIn);
+                        var47 = Math.max(tubeEyeR * 1.2F, Math.min(var47, want));
+                        modelLensFrac = tubeEyeR * 0.85F / var47 / tIn;
+                        if (eShared > 0.0F && fovInRad > 0.0F && fovOutRad > 0.0F && fovInRad < 3.1F && fovOutRad < 3.1F) {
+                            compressK = Math.max(0.05F, Math.min(1.0F,
+                                (float)(Math.tan(fovOutRad * 0.5F) / Math.tan(fovInRad * 0.5F))));
+                        }
+                    }
+
                     solve(S0, F, U, E, D, var47 * var41, e, M);
                     QK.identity().rotateAxis(gKick, Rd.x, Rd.y, Rd.z);
                     QL.identity().rotateAxis(lagYaw, Ud.x, Ud.y, Ud.z).rotateAxis(lagPitch, Rd.x, Rd.y, Rd.z);
@@ -1393,7 +1428,22 @@ public final class ADS {
                     }
 
                     steadyArms(var1, var2, var3);
-                    boolean var54 = lensUp && !pipNow();
+                    boolean var54 = lensUp && !pipNow() && P.mag >= 1.9F && !modelScope;
+                    boolean squeeze = modelScope && compressK < 0.999F && !var54;
+                    if (squeeze) {
+                        // squeeze across the sight line through the sight point: the line itself (and the lens centre on
+                        // screen) stays where the bullets go, everything else shrinks by k = tan(fovOut/2)/tan(fovIn/2)
+                        M.transformPosition(S0, cmpC);
+                        M.transformDirection(F, cmpG).normalize();
+                        float k = compressK;
+                        float q = 1.0F - k;
+                        CMP.set(
+                            k + q * cmpG.x * cmpG.x, q * cmpG.x * cmpG.y, q * cmpG.x * cmpG.z, 0.0F,
+                            q * cmpG.y * cmpG.x, k + q * cmpG.y * cmpG.y, q * cmpG.y * cmpG.z, 0.0F,
+                            q * cmpG.z * cmpG.x, q * cmpG.z * cmpG.y, k + q * cmpG.z * cmpG.z, 0.0F,
+                            0.0F, 0.0F, 0.0F, 1.0F);
+                        CMP.translateLocal(cmpC).translate(-cmpC.x, -cmpC.y, -cmpC.z);
+                    }
 
                     for (int var22 = 0; var22 < armBones.length; var22++) {
                         int var23 = armBones[var22];
@@ -1401,6 +1451,10 @@ public final class ADS {
                         PZMath.convertMatrix(var24, TM);
                         TM.transpose();
                         M.mul(TM, TM);
+                        if (squeeze) {
+                            CMP.mul(TM, TM);
+                        }
+
                         if (var54) {
                             TM.scale(0.0F);
                         }
@@ -2490,6 +2544,9 @@ public final class ADS {
         ovLensX = var15;
         ovLensY = var16;
         ovLensR = S.lensSize * P.lensScale * 0.5F * var5;
+        if (modelScope && modelLensFrac > 0.0F) {
+            ovLensR = Math.max(0.05F * var5, Math.min(0.48F * var5, modelLensFrac * 0.5F * var5));
+        }
         float var27;
         float var28;
         float var29;

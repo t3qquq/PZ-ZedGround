@@ -543,6 +543,7 @@ public final class Api {
         var0.rawset("state", (double)ADS.state);
         var0.rawset("visible", ADS.ovVisible);
         var0.rawset("lensUp", ADS.lensUp);
+        var0.rawset("modelLens", ADS.modelLens);
         var0.rawset("mode", (double)ADS.ovMode);
         var0.rawset("mag", (double)ADS.P.mag);
         var0.rawset("magNow", (double)ADS.magNow());

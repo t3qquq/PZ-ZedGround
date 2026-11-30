@@ -81,15 +81,20 @@ function GWADSOverlay:drawScope(p, k)
     -- ring's box: overlapping them (the old 3 px) darkened the overlap twice and drew a square at partial alpha.
     local x0, y0 = math.floor(cx - r), math.floor(cy - r)
     local x1, y1 = math.ceil(cx + r), math.ceil(cy + r)
-    local ring = tex("lens_ring")
-    local ao = ring and a * OUT_DIM or a
-    self:drawRect(0, 0, w, math.max(0, y0), ao, 0, 0, 0)
-    self:drawRect(0, y1, w, math.max(0, h - y1), ao, 0, 0, 0)
-    self:drawRect(0, y0, math.max(0, x0), y1 - y0, ao, 0, 0, 0)
-    self:drawRect(x1, y0, math.max(0, w - x1), y1 - y0, ao, 0, 0, 0)
-    -- eyepiece ring and reticle
-    ring = ring or tex("lens_mask")
-    if ring then self:drawTextureScaled(ring, x0, y0, x1 - x0, y1 - y0, a, 1, 1, 1) end
+    -- 1.9.0: with the scope model itself as the window (squeezed gun, transparent glass) there is no drawn ring
+    -- and no dimming here; only the reticle is added
+    local modelLens = state.modelLens
+    if not modelLens then
+        local ring = tex("lens_ring")
+        local ao = ring and a * OUT_DIM or a
+        self:drawRect(0, 0, w, math.max(0, y0), ao, 0, 0, 0)
+        self:drawRect(0, y1, w, math.max(0, h - y1), ao, 0, 0, 0)
+        self:drawRect(0, y0, math.max(0, x0), y1 - y0, ao, 0, 0, 0)
+        self:drawRect(x1, y0, math.max(0, w - x1), y1 - y0, ao, 0, 0, 0)
+        -- eyepiece ring and reticle
+        ring = ring or tex("lens_mask")
+        if ring then self:drawTextureScaled(ring, x0, y0, x1 - x0, y1 - y0, a, 1, 1, 1) end
+    end
     local ret = p.reticle and p.reticle ~= "none" and retTex(p.reticle)
     if ret and p.reticle == "dot" then
         -- 1x red dot: a small illuminated dot in the middle of the lens, same size as on a reflex sight
@@ -110,7 +115,7 @@ function GWADSOverlay:drawScope(p, k)
         end
     end
     -- eye box: crescent shadow grows as the eye leaves the optic axis
-    if eb < 0.999 then
+    if eb < 0.999 and not modelLens then
         local sh = tex("eyebox_lens") or tex("eyebox_shadow")   -- 1.8.11: clipped to the glass, no box over the dimmed outside
         if sh then self:drawTextureScaled(sh, x0, y0, x1 - x0, y1 - y0, a * (1 - eb), 1, 1, 1) end
     end
@@ -258,7 +263,8 @@ function GWADSOverlay:render()
             local dx, dy = (state.lensX or cx) - cx, (state.lensY or cy) - cy
             local d = math.sqrt(dx * dx + dy * dy)
             local maxD = R * 0.12
-            if d > maxD then dx, dy = dx * maxD / d, dy * maxD / d end
+            -- 1.9.0: the scope model's lens sits on the sight line, so the reticle follows it unclamped
+            if d > maxD and not state.modelLens then dx, dy = dx * maxD / d, dy * maxD / d end
             state.lensX, state.lensY = cx + dx, cy + dy
             self:drawScope(p, k)
         else
