@@ -1,27 +1,35 @@
 package t3gunworks.ads;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import zombie.ZomboidFileSystem;
 
 /**
  * ZEDGROUND camera preset for Viewpoint (PUBG-like view). Runs on the client from the Viewpoint look hook,
  * at most once a second.
  *
- *   LOCKED  values that change what a player can see in PvP (third-person framing). Put back whenever they
- *           differ, so changing them in the Viewpoint window has no lasting effect.
- *   ONCE    comfort defaults written on the first start of each preset version; players may change them after.
+ * Every preset value also becomes that setting's DEFAULT: Viewpoint's reset button (and LiveSettings.toDefault)
+ * goes back to the preset, not to Viewpoint's own default.
  *
- * Viewpoint's settings are reached by reflection: viewpoint.platform.LiveSettings
- *   static void put(String key, String text)   sets a registered setting, or keeps the text until it registers
- *   static String value(String key)            current text, null when not registered yet
- *   static boolean save()                      writes viewpoint-live.properties
+ *   LOCKED    values that change what a player can see in PvP (third-person framing). The value is put back
+ *             whenever it differs, so changing it in the Viewpoint window has no lasting effect.
+ *   DEFAULTS  comfort values. Written once per preset version (first start); players may change them after,
+ *             and resetting brings back the preset.
+ *
+ * Viewpoint internals reached by reflection (checked against Viewpoint 0.1.7):
+ *   viewpoint.platform.LiveSettings  static Setting find(String), static void put(String, String),
+ *                                    static String value(String), static boolean save()
+ *   LiveSettings$Number / $Toggle / $Choice  final field "fallback" (float / boolean / int index into "options")
  * If any of these is missing (Viewpoint update) the preset logs once and stays off.
+ * Until GunWorks loads (server join) the main menu still shows Viewpoint's own defaults.
  */
 final class VpPreset {
-    /** Bump to write the ONCE values again on every client. */
+    /** Bump to write the DEFAULTS values again on every client. */
     private static final int VERSION = 1;
 
     private static final String[][] LOCKED = {
@@ -34,7 +42,7 @@ final class VpPreset {
         {"camera.aimSide", "0"},
     };
 
-    private static final String[][] ONCE = {
+    private static final String[][] DEFAULTS = {
         {"view.verticalFov", "70"},
         {"view.panini", "false"},
         {"camera.headMovement", "0"},
@@ -45,7 +53,11 @@ final class VpPreset {
         {"vpbodycam.enabled", "false"},
     };
 
-    private static Method mPut, mValue, mSave;
+    private static Method mFind, mPut, mValue, mSave;
+    private static Class<?> cNumber, cToggle, cChoice;
+    private static Field fNumber, fToggle, fChoice, fOptions;
+    /** Setting objects whose default has been replaced (a setting re-registered by a reload is a new object). */
+    private static final Map<Object, Boolean> defaulted = new IdentityHashMap<>();
     private static boolean failed, onceDone;
     private static long nextCheck;
 
@@ -58,11 +70,13 @@ final class VpPreset {
         nextCheck = now + 1_000_000_000L;
         try {
             if (mPut == null && !bind()) return;
+            for (String[] kv : LOCKED) setDefault(kv[0], kv[1]);
+            for (String[] kv : DEFAULTS) setDefault(kv[0], kv[1]);
             boolean changed = false;
             if (!onceDone) {
                 onceDone = true;
                 if (storedVersion() < VERSION) {
-                    for (String[] kv : ONCE) {
+                    for (String[] kv : DEFAULTS) {
                         String old = value(kv[0]);
                         put(kv[0], kv[1]);
                         changed = true;
@@ -86,25 +100,72 @@ final class VpPreset {
     }
 
     private static boolean bind() throws Exception {
+        ClassLoader cl = VpPreset.class.getClassLoader();
         Class<?> ls;
         try {
-            ls = Class.forName("viewpoint.platform.LiveSettings", true, VpPreset.class.getClassLoader());
+            ls = Class.forName("viewpoint.platform.LiveSettings", true, cl);
         } catch (ClassNotFoundException e) {
             failed = true;
             Log.warn("camera preset off: Viewpoint settings not found");
             return false;
         }
-        Method put = ls.getDeclaredMethod("put", String.class, String.class);
-        Method value = ls.getDeclaredMethod("value", String.class);
-        Method save = ls.getDeclaredMethod("save");
-        put.setAccessible(true);
-        value.setAccessible(true);
-        save.setAccessible(true);
+        Method find = access(ls.getDeclaredMethod("find", String.class));
+        Method put = access(ls.getDeclaredMethod("put", String.class, String.class));
+        Method value = access(ls.getDeclaredMethod("value", String.class));
+        Method save = access(ls.getDeclaredMethod("save"));
+        cNumber = Class.forName("viewpoint.platform.LiveSettings$Number", true, cl);
+        cToggle = Class.forName("viewpoint.platform.LiveSettings$Toggle", true, cl);
+        cChoice = Class.forName("viewpoint.platform.LiveSettings$Choice", true, cl);
+        fNumber = access(cNumber.getDeclaredField("fallback"));
+        fToggle = access(cToggle.getDeclaredField("fallback"));
+        fChoice = access(cChoice.getDeclaredField("fallback"));
+        fOptions = access(cChoice.getDeclaredField("options"));
+        mFind = find;
         mValue = value;
         mSave = save;
         mPut = put;
-        Log.info("camera preset ready (version " + VERSION + ", " + LOCKED.length + " locked, " + ONCE.length + " first-start values)");
+        Log.info("camera preset ready (version " + VERSION + ", " + LOCKED.length + " locked, "
+            + DEFAULTS.length + " defaults; reset in the Viewpoint window goes back to the preset)");
         return true;
+    }
+
+    private static <T extends java.lang.reflect.AccessibleObject> T access(T o) {
+        o.setAccessible(true);
+        return o;
+    }
+
+    /** Makes the preset the setting's default. Skips settings not registered yet (retried next second). */
+    private static void setDefault(String key, String text) throws Exception {
+        Object s = mFind.invoke(null, key);
+        if (s == null || defaulted.containsKey(s)) return;
+        String old;
+        if (cNumber.isInstance(s)) {
+            old = String.valueOf(fNumber.getFloat(s));
+            fNumber.setFloat(s, Float.parseFloat(text));
+        } else if (cToggle.isInstance(s)) {
+            old = String.valueOf(fToggle.getBoolean(s));
+            fToggle.setBoolean(s, Boolean.parseBoolean(text));
+        } else if (cChoice.isInstance(s)) {
+            String[] options = (String[]) fOptions.get(s);
+            int at = -1;
+            for (int i = 0; options != null && i < options.length; i++) {
+                if (options[i].equalsIgnoreCase(text)) at = i;
+            }
+            if (at < 0) {
+                defaulted.put(s, Boolean.TRUE);
+                Log.warn("camera preset: " + key + " has no option \"" + text + "\"; its default is unchanged");
+                return;
+            }
+            int was = fChoice.getInt(s);
+            old = options != null && was >= 0 && was < options.length ? options[was] : String.valueOf(was);
+            fChoice.setInt(s, at);
+        } else {
+            defaulted.put(s, Boolean.TRUE);
+            Log.warn("camera preset: " + key + " is an unknown setting type (" + s.getClass().getName() + ")");
+            return;
+        }
+        defaulted.put(s, Boolean.TRUE);
+        Log.info("camera preset: default of " + key + " " + old + " -> " + text);
     }
 
     private static String value(String key) throws Exception {
