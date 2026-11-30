@@ -254,6 +254,33 @@ public final class AdsPatches {
         }
     }
 
+    /** 1.9.0: scope window - the cone cut goes into Viewpoint's camera_clear.glsl as it is read. */
+    @Patch(className = "viewpoint.platform.Shaders", methodName = "read")
+    public static class LensMaskSource {
+        @OnExit
+        public static void exit(@Argument(0) String var0, @Return(readOnly = false) String var1) {
+            var1 = LensMask.patchSource(var0, var1);
+        }
+    }
+
+    /** 1.9.0: scope window - the cone for this frame, next to Viewpoint's own near-camera cut uniforms. */
+    @Patch(className = "viewpoint.render.CameraClear", methodName = "apply")
+    public static class LensMaskUniforms {
+        @OnExit
+        public static void exit(@Argument(0) Object var0) {
+            LensMask.apply(var0);
+        }
+    }
+
+    /** 1.9.0: shaders compiled before GunWorks loaded are relinked once at the start of a frame. */
+    @Patch(className = "viewpoint.SceneDrawer", methodName = "drawFrame")
+    public static class LensMaskRelink {
+        @OnEnter
+        public static void enter() {
+            LensMask.ensureCompiled();
+        }
+    }
+
     @Patch(className = "viewpoint.SceneDrawer", methodName = "drawFrame")
     public static class PipFrame {
         @OnExit

@@ -586,6 +586,9 @@ public final class ADS {
                 Presence.frame(var1, var5, var13);
                 boolean var14 = P.mode == 2 && var11 > 0.0F && t >= 0.97F && var6 && !Presence.adsBlocked();
                 lensUp = var14;
+                if (!var14) {
+                    LensMask.on = false;
+                }
                 modelLens = var14 && !pipNow() && (modelScope || P.mag < 1.9F);
                 if (modelLens && !modelLensLogged) {
                     modelLensLogged = true;
@@ -600,6 +603,7 @@ public final class ADS {
                 HipSpread.failsafe();
                 if (e <= 1.0E-4F) {
                     ovVisible = false;
+                    LensMask.on = false;
                     Sight.clear();
                     if (var6 && var7 != null && !var1.isDead()) {
                         hipKick(var2, var7);
@@ -617,6 +621,7 @@ public final class ADS {
                 raiseHideArms(var2);
             } catch (Throwable var15) {
                 Log.error("posed", var15);
+                LensMask.on = false;
                 Presence.reset();
                 setWeaponHidden(null);
                 lensUp = false;
@@ -1391,6 +1396,12 @@ public final class ADS {
 
                     modelScope = var5 == 2 && P.mag >= 1.9F && !pipNow() && !reflexWin && tubeEyeR > 0.0F;
                     compressK = 1.0F;
+                    if (!pipNow() && eShared > 0.0F && fovInRad > 0.0F && fovOutRad > 0.0F && fovInRad < 3.1F && fovOutRad < 3.1F) {
+                        // PUBG-style weapon field of view: the world is zoomed, the arms and gun keep their unzoomed size
+                        compressK = Math.max(0.05F, Math.min(1.0F,
+                            (float)(Math.tan(fovOutRad * 0.5F) / Math.tan(fovInRad * 0.5F))));
+                    }
+
                     if (modelScope) {
                         // eyepiece sized like the lens size option on the unzoomed view; the squeeze keeps it that size
                         float tIn = (float)Math.tan(Math.max(0.3F, fovInRad) * 0.5F);
@@ -1398,10 +1409,6 @@ public final class ADS {
                         float want = tubeEyeR * 0.85F / (2.0F * target * tIn);
                         var47 = Math.max(tubeEyeR * 1.2F, Math.min(var47, want));
                         modelLensFrac = tubeEyeR * 0.85F / var47 / tIn;
-                        if (eShared > 0.0F && fovInRad > 0.0F && fovOutRad > 0.0F && fovInRad < 3.1F && fovOutRad < 3.1F) {
-                            compressK = Math.max(0.05F, Math.min(1.0F,
-                                (float)(Math.tan(fovOutRad * 0.5F) / Math.tan(fovInRad * 0.5F))));
-                        }
                     }
 
                     solve(S0, F, U, E, D, var47 * var41, e, M);
@@ -1429,7 +1436,7 @@ public final class ADS {
 
                     steadyArms(var1, var2, var3);
                     boolean var54 = lensUp && !pipNow() && P.mag >= 1.9F && !modelScope;
-                    boolean squeeze = modelScope && compressK < 0.999F && !var54;
+                    boolean squeeze = compressK < 0.999F && !var54 && VP.firstPerson();
                     if (squeeze) {
                         // squeeze across the sight line through the sight point: the line itself (and the lens centre on
                         // screen) stays where the bullets go, everything else shrinks by k = tan(fovOut/2)/tan(fovIn/2)
@@ -2538,6 +2545,22 @@ public final class ADS {
         ovWinX = var14[0];
         ovWinY = var14[1];
         ovWinR = var17 > 0.001F ? var3 * 1.5F / var17 / var9 * (var5 * 0.5F) : 0.0F;
+        if (compressK < 0.999F) {
+            ovWinR *= compressK;   // 1.9.0: the squeezed gun's window is k times smaller on screen
+        }
+
+        // 1.9.0: scope window cone (LensMask) - from the eye along the sight line to the eyepiece, eyepiece-sized
+        float relLen = rel.length();
+        if (modelScope && lensUp && modelLensFrac > 0.0F && relLen > 1.0E-4F) {
+            LensMask.ax = rel.x / relLen;
+            LensMask.ay = rel.y / relLen;
+            LensMask.az = rel.z / relLen;
+            LensMask.near = relLen * 0.5F;
+            LensMask.tan = modelLensFrac * (float)Math.tan(fovOutRad * 0.5F) * 0.96F;
+            LensMask.on = true;
+        } else {
+            LensMask.on = false;
+        }
 
         float var18 = ovMisalign;
         ovEyeBox = S.eyeBox ? clamp01(1.0F - Math.max(0.0F, var18 - 0.15F) / 2.2F) : 1.0F;
@@ -2644,6 +2667,7 @@ public final class ADS {
     }
 
     static void reset() {
+        LensMask.on = false;
         Presence.reset();
         Sight.clear();
         setWeaponHidden(null);
