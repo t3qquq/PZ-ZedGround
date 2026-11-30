@@ -5,9 +5,10 @@ module Base
        Lv1 BulletproofVest_Lynx / Lv2 HighMobilityKit / Lv3 AssaultKit: Lynx Pack (TTAJ1bl4).
        Desert and camo textures made for ZEDGROUND. Run/Combat speed unified to 0.98.
        Scratch/Bite defence 100 (original 80/60): new armour always stops zombie attacks; holes the vanilla way.
-       Lv2/Lv3 body locations ported from KATTAJ1 Clothes Core as ZedArmor:*. */
+       Lv2/Lv3 body locations ported from KATTAJ1 Clothes Core as ZedArmor:*.
+       Item IDs: ZGBulletproofVest_Lv<level>_<Green|Desert>. ClothingItem keeps the original asset names. */
 
-    item BulletproofVest_Lynx-Green
+    item ZGBulletproofVest_Lv1_Green
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,
@@ -27,7 +28,7 @@ module Base
         WorldStaticModel = BulletproofVest_Lynx_Ground,
     }
 
-    item BulletproofVest_Lynx-Desert
+    item ZGBulletproofVest_Lv1_Desert
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,
@@ -47,7 +48,7 @@ module Base
         WorldStaticModel = BulletproofVest_Lynx_Ground,
     }
 
-    item BulletproofVest_Lynx_HighMobilityKit-Green
+    item ZGBulletproofVest_Lv2_Green
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,
@@ -68,7 +69,7 @@ module Base
         WorldStaticModel = BulletproofVest_Lynx_HighMobilityKit_Ground,
     }
 
-    item BulletproofVest_Lynx_HighMobilityKit-Desert
+    item ZGBulletproofVest_Lv2_Desert
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,
@@ -89,7 +90,7 @@ module Base
         WorldStaticModel = BulletproofVest_Lynx_HighMobilityKit_Ground,
     }
 
-    item BulletproofVest_Lynx_AssaultKit-Green
+    item ZGBulletproofVest_Lv3_Green
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,
@@ -110,7 +111,7 @@ module Base
         WorldStaticModel = BulletproofVest_Lynx_AssaultKit_Ground,
     }
 
-    item BulletproofVest_Lynx_AssaultKit-Desert
+    item ZGBulletproofVest_Lv3_Desert
     {
         DisplayCategory = BulletproofVest,
         ItemType = base:clothing,

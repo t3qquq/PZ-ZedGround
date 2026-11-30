@@ -4,9 +4,11 @@ module Base
     /* [ZEDGROUND] Armor Pack - helmets
        Lv1 Patriot / Lv2 Defender: KATTAJ1 Military Pack (TTAJ1bl4)
        Lv3 Rys-T: Lynx Pack (TTAJ1bl4). Desert Rys-T and Rys-T camo textures made for ZEDGROUND.
-       Defender AttachmentsProvided removed (needs KATTAJ1 Clothes Core). */
+       Defender AttachmentsProvided removed (needs KATTAJ1 Clothes Core).
+       Item IDs: ZGHelmet_Lv<level>_<Green|Desert>_<On|Off> (On = chin straps on / Rys-T face shield down, Off = no straps / shield up).
+       ClothingItem keeps the original asset names (xml, textures, models). */
 
-    item Military_Helmet_Patriot-Desert
+    item ZGHelmet_Lv1_Desert_On
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -24,13 +26,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Patriot-Desert_NoBelts,
+        ClothingItemExtra = ZGHelmet_Lv1_Desert_Off,
         ClothingItemExtraOption = NoBelts,
         clothingExtraSubmenu = WithBelts,
        WorldStaticModel = Helmet_Patriot_Ground,
 	}
 
-    item Military_Helmet_Patriot-Desert_NoBelts
+    item ZGHelmet_Lv1_Desert_Off
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -48,13 +50,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Patriot-Desert,
+        ClothingItemExtra = ZGHelmet_Lv1_Desert_On,
         ClothingItemExtraOption = WithBelts,
         clothingExtraSubmenu = NoBelts,
        WorldStaticModel = Helmet_Patriot_Ground,
 	}
 
-    item Military_Helmet_Patriot-Green
+    item ZGHelmet_Lv1_Green_On
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -72,13 +74,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Patriot-Green_NoBelts,
+        ClothingItemExtra = ZGHelmet_Lv1_Green_Off,
         ClothingItemExtraOption = NoBelts,
         clothingExtraSubmenu = WithBelts,
        WorldStaticModel = Helmet_Patriot_Ground,
 	}
 
-    item Military_Helmet_Patriot-Green_NoBelts
+    item ZGHelmet_Lv1_Green_Off
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -96,13 +98,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Patriot-Green,
+        ClothingItemExtra = ZGHelmet_Lv1_Green_On,
         ClothingItemExtraOption = WithBelts,
         clothingExtraSubmenu = NoBelts,
        WorldStaticModel = Helmet_Patriot_Ground,
 	}
 
-    item Military_Helmet_Defender-Desert
+    item ZGHelmet_Lv2_Desert_On
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -120,13 +122,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Defender-Desert_NoBelts,
+        ClothingItemExtra = ZGHelmet_Lv2_Desert_Off,
         ClothingItemExtraOption = NoBelts,
         clothingExtraSubmenu = WithBelts,
        WorldStaticModel = Helmet_Defender_Ground,
 	}
 
-    item Military_Helmet_Defender-Desert_NoBelts
+    item ZGHelmet_Lv2_Desert_Off
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -144,13 +146,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Defender-Desert,
+        ClothingItemExtra = ZGHelmet_Lv2_Desert_On,
         ClothingItemExtraOption = WithBelts,
         clothingExtraSubmenu = NoBelts,
        WorldStaticModel = Helmet_Defender_Ground,
 	}
 
-    item Military_Helmet_Defender-Green
+    item ZGHelmet_Lv2_Green_On
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -168,13 +170,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Defender-Green_NoBelts,
+        ClothingItemExtra = ZGHelmet_Lv2_Green_Off,
         ClothingItemExtraOption = NoBelts,
         clothingExtraSubmenu = WithBelts,
        WorldStaticModel = Helmet_Defender_Ground,
 	}
 
-    item Military_Helmet_Defender-Green_NoBelts
+    item ZGHelmet_Lv2_Green_Off
 	{
 	  DisplayCategory = Accessory,
 	  ItemType = base:clothing,
@@ -192,13 +194,13 @@ module Base
 	  WaterResistance = 0.2,
        ChanceToFall = 0,
 	  Weight = 1,
-        ClothingItemExtra = Military_Helmet_Defender-Green,
+        ClothingItemExtra = ZGHelmet_Lv2_Green_On,
         ClothingItemExtraOption = WithBelts,
         clothingExtraSubmenu = NoBelts,
        WorldStaticModel = Helmet_Defender_Ground,
 	}
 
-    item Helmet_RysT_Lynx_UP-Green
+    item ZGHelmet_Lv3_Green_Off
     {
 	DisplayCategory = Accessory,
 	ItemType = base:clothing,
@@ -216,13 +218,13 @@ module Base
 	WaterResistance = 0.5,
 	ChanceToFall = 0,
 	Weight = 1,
-        ClothingItemExtra = Helmet_RysT_Lynx_DOWN-Green,
+        ClothingItemExtra = ZGHelmet_Lv3_Green_On,
         ClothingItemExtraOption = FaceShield_DOWN,
         clothingExtraSubmenu = FaceShield_UP,
 	WorldStaticModel = Helmet_RysT_Lynx_Ground,
     }
 
-    item Helmet_RysT_Lynx_DOWN-Green
+    item ZGHelmet_Lv3_Green_On
     {
 	DisplayCategory = Accessory,
 	ItemType = base:clothing,
@@ -240,13 +242,13 @@ module Base
 	WaterResistance = 0.5,
 	ChanceToFall = 0,
 	Weight = 1,
-	ClothingItemExtra = Helmet_RysT_Lynx_UP-Green,
+	ClothingItemExtra = ZGHelmet_Lv3_Green_Off,
 	ClothingItemExtraOption = FaceShield_UP,
 	clothingExtraSubmenu = FaceShield_DOWN,
 	WorldStaticModel = Helmet_RysT_Lynx_Ground,
     }
 
-    item Helmet_RysT_Lynx_UP-Desert
+    item ZGHelmet_Lv3_Desert_Off
     {
 	DisplayCategory = Accessory,
 	ItemType = base:clothing,
@@ -264,13 +266,13 @@ module Base
 	WaterResistance = 0.5,
 	ChanceToFall = 0,
 	Weight = 1,
-        ClothingItemExtra = Helmet_RysT_Lynx_DOWN-Desert,
+        ClothingItemExtra = ZGHelmet_Lv3_Desert_On,
         ClothingItemExtraOption = FaceShield_DOWN,
         clothingExtraSubmenu = FaceShield_UP,
 	WorldStaticModel = Helmet_RysT_Lynx_Ground,
     }
 
-    item Helmet_RysT_Lynx_DOWN-Desert
+    item ZGHelmet_Lv3_Desert_On
     {
 	DisplayCategory = Accessory,
 	ItemType = base:clothing,
@@ -288,7 +290,7 @@ module Base
 	WaterResistance = 0.5,
 	ChanceToFall = 0,
 	Weight = 1,
-	ClothingItemExtra = Helmet_RysT_Lynx_UP-Desert,
+	ClothingItemExtra = ZGHelmet_Lv3_Desert_Off,
 	ClothingItemExtraOption = FaceShield_UP,
 	clothingExtraSubmenu = FaceShield_DOWN,
 	WorldStaticModel = Helmet_RysT_Lynx_Ground,
