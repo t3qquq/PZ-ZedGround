@@ -60,6 +60,13 @@ end
 -- Timed actions that keep the sights up (working the action of a bolt/pump gun between shots).
 C.ALLOWED_ACTIONS = { ISRackFirearm = true }
 
+-- type of the timed action at the head of the queue (any type, for the want log)
+local function headAction(pl)
+    local q = ISTimedActionQueue.queues and ISTimedActionQueue.queues[pl]
+    local a = q and q.queue and q.queue[1]
+    return a and (a.Type or "action") or "none"
+end
+
 local function blockingAction(pl)
     local q = ISTimedActionQueue.queues and ISTimedActionQueue.queues[pl]
     if not q or not q.queue then return nil end
@@ -177,6 +184,7 @@ local function onPlayerUpdate(pl)
     C.lastBlock = reason
     -- the aim flag can drop for a frame or two inside the fire/rack animation: bridge short gaps
     local aiming = pl:isAiming()
+    local aimingRaw = aiming
     if aiming then C.aimLostAt = nil
     elseif C.lastWant then
         local now = getTimestampMs()
@@ -194,7 +202,14 @@ local function onPlayerUpdate(pl)
         else want = C.toggled end
         if C.forceADS then want = true end
     end
-    if want ~= C.lastWant then C.lastWant = want; GWADS_setWant(want) end
+    if want ~= C.lastWant then
+        -- why the sights went up or down (rack / reload flicker diagnosis)
+        local lostMs = C.aimLostAt and (getTimestampMs() - C.aimLostAt) or 0
+        GWADS.log("ADS want " .. tostring(want) .. " (reason=" .. tostring(reason) .. " hard=" .. tostring(hard)
+            .. " stop=" .. tostring(stop) .. " action=" .. headAction(pl) .. " aiming=" .. tostring(aimingRaw)
+            .. " aimLostMs=" .. tostring(lostMs) .. " mode=" .. tostring(s.mode) .. ")")
+        C.lastWant = want; GWADS_setWant(want)
+    end
     -- 1.8.7 steady aim: the key state goes to the Java part, which only uses it with the sights fully up
     if GWADS_setSteady then
         local down = want and s.steady and (s.steadyKey or 0) ~= 0 and isKeyDown(s.steadyKey) or false
