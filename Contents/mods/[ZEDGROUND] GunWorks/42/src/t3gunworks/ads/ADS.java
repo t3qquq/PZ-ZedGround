@@ -99,6 +99,11 @@ public final class ADS {
     static boolean modelScope;
     static float modelLensFrac;
     static float compressK = 1.0F;
+    // 1.9.2: true while the arm/gun squeeze is applied this frame (projectOverlay squeezes its rel the same way)
+    static boolean squeezeOn;
+    // 1.9.2: lens drift diagnostics - largest eyepiece offset from the view centre (in lens radii) while the lens is up
+    private static float lensDriftMax;
+    private static int lensDriftFrames;
     private static boolean modelLensLogged;
     private static final Matrix4f CMP = new Matrix4f();
     private static final Vector3f cmpC = new Vector3f();
@@ -604,6 +609,7 @@ public final class ADS {
                 if (e <= 1.0E-4F) {
                     ovVisible = false;
                     LensMask.on = false;
+                    squeezeOn = false;
                     Sight.clear();
                     if (var6 && var7 != null && !var1.isDead()) {
                         hipKick(var2, var7);
@@ -622,6 +628,7 @@ public final class ADS {
             } catch (Throwable var15) {
                 Log.error("posed", var15);
                 LensMask.on = false;
+                squeezeOn = false;
                 Presence.reset();
                 setWeaponHidden(null);
                 lensUp = false;
@@ -1437,11 +1444,15 @@ public final class ADS {
                     steadyArms(var1, var2, var3);
                     boolean var54 = lensUp && !pipNow() && P.mag >= 1.9F && !modelScope;
                     boolean squeeze = compressK < 0.999F && !var54 && VP.firstPerson();
+                    squeezeOn = squeeze;
                     if (squeeze) {
-                        // squeeze across the sight line through the sight point: the line itself (and the lens centre on
-                        // screen) stays where the bullets go, everything else shrinks by k = tan(fovOut/2)/tan(fovIn/2)
-                        M.transformPosition(S0, cmpC);
-                        M.transformDirection(F, cmpG).normalize();
+                        // 1.9.2: weapon field of view - squeeze across the VIEW axis through the eye, not across the sight
+                        // line. Every point keeps its depth and its sideways offset shrinks by k = tan(fovOut/2)/tan(fovIn/2),
+                        // so the gun lands on screen exactly where the unzoomed view would draw it. Squeezing about the sight
+                        // line left the gun's offset from the view axis (raise/lower, sway, recoil) unsqueezed, and the zoom
+                        // blew it up 3-12x: the giant swinging scope body and the ring flying off the lens.
+                        cmpC.set(E);
+                        cmpG.set(D).normalize();
                         float k = compressK;
                         float q = 1.0F - k;
                         CMP.set(
@@ -2541,6 +2552,12 @@ public final class ADS {
         ovDotY = var16;
         cmsVecToRender(rel.set(Sf).sub(E), var1, rel);
         float var17 = rel.dot(fw);
+        if (squeezeOn && compressK < 0.999F) {
+            // 1.9.2: the eyepiece is drawn squeezed toward the view axis (same k, same eye), so its screen spot and the
+            // lens-mask cone use the squeezed offset: depth kept, sideways part times k
+            float kq = compressK;
+            rel.set(rel.x * kq + fw.x * var17 * (1.0F - kq), rel.y * kq + fw.y * var17 * (1.0F - kq), rel.z * kq + fw.z * var17 * (1.0F - kq));
+        }
         var14 = project(rel.x, rel.y, rel.z, var9, var10, var4, var5);
         ovWinX = var14[0];
         ovWinY = var14[1];
@@ -2558,8 +2575,21 @@ public final class ADS {
             LensMask.near = relLen * 0.5F;
             LensMask.tan = modelLensFrac * (float)Math.tan(fovOutRad * 0.5F) * 0.96F;
             LensMask.on = true;
+            // 1.9.2 diagnostics: how far the eyepiece wanders from the view centre, in lens radii
+            if (var17 > 1.0E-4F && LensMask.tan > 1.0E-6F) {
+                float px = rel.x - fw.x * var17, py = rel.y - fw.y * var17, pz = rel.z - fw.z * var17;
+                float drift = (float)Math.sqrt(px * px + py * py + pz * pz) / var17 / (LensMask.tan / 0.96F);
+                if (drift > lensDriftMax) lensDriftMax = drift;
+                lensDriftFrames++;
+            }
         } else {
             LensMask.on = false;
+            if (lensDriftFrames > 0) {
+                Log.info(String.format(Locale.ROOT, "lens drift: max %.2f lens radii from the view centre over %d frames (squeeze about eye=%s)",
+                    lensDriftMax, lensDriftFrames, squeezeOn));
+                lensDriftFrames = 0;
+                lensDriftMax = 0.0F;
+            }
         }
 
         float var18 = ovMisalign;
@@ -2569,6 +2599,12 @@ public final class ADS {
         ovLensR = S.lensSize * P.lensScale * 0.5F * var5;
         if (modelScope && modelLensFrac > 0.0F) {
             ovLensR = Math.max(0.05F * var5, Math.min(0.48F * var5, modelLensFrac * 0.5F * var5));
+            // 1.9.2: the reticle sits in the eyepiece the player sees (squeezed), not on the barrel's aim direction,
+            // so it can never hang in the sky while the scope is still swinging up or already going down
+            if (ovWinX > -9000.0F) {
+                ovLensX = ovWinX;
+                ovLensY = ovWinY;
+            }
         }
         float var27;
         float var28;
