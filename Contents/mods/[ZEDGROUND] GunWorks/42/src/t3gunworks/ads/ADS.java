@@ -104,7 +104,11 @@ public final class ADS {
     // 1.9.2: lens drift diagnostics - largest eyepiece offset from the view centre (in lens radii) while the lens is up
     private static float lensDriftMax;
     private static int lensDriftFrames;
-    private static boolean dotScaleLogged;
+    // 1.9.4 eye check: GunWorks' eye E (render space) against Viewpoint's camera eye, while the sights are up
+    private static final Vector3f eyeChk = new Vector3f();
+    private static float eyeDiffMax, eyeDiffSum;
+    private static int eyeDiffFrames;
+    private static boolean eyeChkFirst;
     private static boolean modelLensLogged;
     private static final Matrix4f CMP = new Matrix4f();
     private static final Vector3f cmpC = new Vector3f();
@@ -1447,13 +1451,12 @@ public final class ADS {
                     boolean squeeze = compressK < 0.999F && !var54 && VP.firstPerson();
                     squeezeOn = squeeze;
                     if (squeeze) {
-                        // 1.9.2: weapon field of view - squeeze across the VIEW axis through the eye, not across the sight
-                        // line. Every point keeps its depth and its sideways offset shrinks by k = tan(fovOut/2)/tan(fovIn/2),
-                        // so the gun lands on screen exactly where the unzoomed view would draw it. Squeezing about the sight
-                        // line left the gun's offset from the view axis (raise/lower, sway, recoil) unsqueezed, and the zoom
-                        // blew it up 3-12x: the giant swinging scope body and the ring flying off the lens.
-                        cmpC.set(E);
-                        cmpG.set(D).normalize();
+                        // squeeze across the sight line through the sight point: the line itself (and the lens centre on
+                        // screen) stays where the bullets go, everything else shrinks by k = tan(fovOut/2)/tan(fovIn/2)
+                        // 1.9.4: back from the 1.9.2 eye-centred squeeze - E is not proven to be Viewpoint's camera and every
+                        // millimetre it is off became a lens-radius on screen. Measured below (eye check) before trying again.
+                        M.transformPosition(S0, cmpC);
+                        M.transformDirection(F, cmpG).normalize();
                         float k = compressK;
                         float q = 1.0F - k;
                         CMP.set(
@@ -2531,6 +2534,37 @@ public final class ADS {
         var3.normalize();
     }
 
+    /** 1.9.4: how far GunWorks' eye (E, converted to render space) is from Viewpoint's camera eye, logged per raise. */
+    private static void eyeCheck(IsoPlayer pl, float ang) {
+        try {
+            if (!lensUp) {
+                if (eyeDiffFrames > 0) {
+                    Log.info(String.format(Locale.ROOT, "eye check: GunWorks eye vs Viewpoint camera max %.1f mm, mean %.1f mm over %d frames (weapon=%s mode=%d mag=%.2f)",
+                        eyeDiffMax * 1000.0F, eyeDiffSum / eyeDiffFrames * 1000.0F, eyeDiffFrames, P.weaponId, P.mode, P.mag));
+                    eyeDiffFrames = 0;
+                    eyeDiffMax = 0.0F;
+                    eyeDiffSum = 0.0F;
+                    eyeChkFirst = false;
+                }
+                return;
+            }
+            cmsToRender(E, pl, ang, eyeChk);
+            float dx = eyeChk.x - eyeRX, dy = eyeChk.y - eyeRY, dz = eyeChk.z - eyeRZ;
+            float d = (float)Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (!Float.isFinite(d)) return;
+            if (!eyeChkFirst) {
+                eyeChkFirst = true;
+                Log.info(String.format(Locale.ROOT, "eye check: first frame GunWorks eye (%.4f,%.4f,%.4f) Viewpoint eye (%.4f,%.4f,%.4f) diff (%.4f,%.4f,%.4f) = %.1f mm, eye source %s",
+                    eyeChk.x, eyeChk.y, eyeChk.z, eyeRX, eyeRY, eyeRZ, dx, dy, dz, d * 1000.0F, eyeSrc));
+            }
+            if (d > eyeDiffMax) eyeDiffMax = d;
+            eyeDiffSum += d;
+            eyeDiffFrames++;
+        } catch (Throwable t) {
+            Log.error("eye check", t);
+        }
+    }
+
     private static void projectOverlay(IsoPlayer var0, float var1, int var2, float var3) {
         int var4 = Core.getInstance().getScreenWidth();
         int var5 = Core.getInstance().getScreenHeight();
@@ -2549,27 +2583,11 @@ public final class ADS {
         float[] var14 = project(pr.x, pr.y, pr.z, var9, var10, var4, var5);
         float var15 = var14[0];
         float var16 = var14[1];
-        if (squeezeOn && compressK < 0.999F) {
-            // 1.9.3: the gun is drawn as on the unzoomed view, so the collimated dot (aim direction at infinity) must be
-            // too - its offset from the screen centre times k. Unscaled it ran k-times faster than the glass around it
-            // and sat outside the red dot's window whenever the gun was not dead on the view axis.
-            var15 = var4 * 0.5F + (var15 - var4 * 0.5F) * compressK;
-            var16 = var5 * 0.5F + (var16 - var5 * 0.5F) * compressK;
-            if (!dotScaleLogged) {
-                dotScaleLogged = true;
-                Log.info(String.format(Locale.ROOT, "aim dot drawn at weapon field of view: k=%.3f (weapon=%s mag=%.2f)", compressK, P.weaponId, P.mag));
-            }
-        }
+        eyeCheck(var0, var1);
         ovDotX = var15;
         ovDotY = var16;
         cmsVecToRender(rel.set(Sf).sub(E), var1, rel);
         float var17 = rel.dot(fw);
-        if (squeezeOn && compressK < 0.999F) {
-            // 1.9.2: the eyepiece is drawn squeezed toward the view axis (same k, same eye), so its screen spot and the
-            // lens-mask cone use the squeezed offset: depth kept, sideways part times k
-            float kq = compressK;
-            rel.set(rel.x * kq + fw.x * var17 * (1.0F - kq), rel.y * kq + fw.y * var17 * (1.0F - kq), rel.z * kq + fw.z * var17 * (1.0F - kq));
-        }
         var14 = project(rel.x, rel.y, rel.z, var9, var10, var4, var5);
         ovWinX = var14[0];
         ovWinY = var14[1];
@@ -2597,7 +2615,7 @@ public final class ADS {
         } else {
             LensMask.on = false;
             if (lensDriftFrames > 0) {
-                Log.info(String.format(Locale.ROOT, "lens drift: max %.2f lens radii from the view centre over %d frames (squeeze about eye=%s)",
+                Log.info(String.format(Locale.ROOT, "lens drift: max %.2f lens radii from the view centre over %d frames (squeezed=%s)",
                     lensDriftMax, lensDriftFrames, squeezeOn));
                 lensDriftFrames = 0;
                 lensDriftMax = 0.0F;
@@ -2611,12 +2629,6 @@ public final class ADS {
         ovLensR = S.lensSize * P.lensScale * 0.5F * var5;
         if (modelScope && modelLensFrac > 0.0F) {
             ovLensR = Math.max(0.05F * var5, Math.min(0.48F * var5, modelLensFrac * 0.5F * var5));
-            // 1.9.2: the reticle sits in the eyepiece the player sees (squeezed), not on the barrel's aim direction,
-            // so it can never hang in the sky while the scope is still swinging up or already going down
-            if (ovWinX > -9000.0F) {
-                ovLensX = ovWinX;
-                ovLensY = ovWinY;
-            }
         }
         float var27;
         float var28;
