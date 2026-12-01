@@ -104,6 +104,7 @@ public final class ADS {
     // 1.9.2: lens drift diagnostics - largest eyepiece offset from the view centre (in lens radii) while the lens is up
     private static float lensDriftMax;
     private static int lensDriftFrames;
+    private static boolean dotScaleLogged;
     private static boolean modelLensLogged;
     private static final Matrix4f CMP = new Matrix4f();
     private static final Vector3f cmpC = new Vector3f();
@@ -2548,6 +2549,17 @@ public final class ADS {
         float[] var14 = project(pr.x, pr.y, pr.z, var9, var10, var4, var5);
         float var15 = var14[0];
         float var16 = var14[1];
+        if (squeezeOn && compressK < 0.999F) {
+            // 1.9.3: the gun is drawn as on the unzoomed view, so the collimated dot (aim direction at infinity) must be
+            // too - its offset from the screen centre times k. Unscaled it ran k-times faster than the glass around it
+            // and sat outside the red dot's window whenever the gun was not dead on the view axis.
+            var15 = var4 * 0.5F + (var15 - var4 * 0.5F) * compressK;
+            var16 = var5 * 0.5F + (var16 - var5 * 0.5F) * compressK;
+            if (!dotScaleLogged) {
+                dotScaleLogged = true;
+                Log.info(String.format(Locale.ROOT, "aim dot drawn at weapon field of view: k=%.3f (weapon=%s mag=%.2f)", compressK, P.weaponId, P.mag));
+            }
+        }
         ovDotX = var15;
         ovDotY = var16;
         cmsVecToRender(rel.set(Sf).sub(E), var1, rel);
