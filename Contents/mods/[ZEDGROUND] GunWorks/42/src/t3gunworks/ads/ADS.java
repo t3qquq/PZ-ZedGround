@@ -106,6 +106,7 @@ public final class ADS {
     private static int lensDriftFrames;
     // 1.9.4 eye check: GunWorks' eye E (render space) against Viewpoint's camera eye, while the sights are up
     private static final Vector3f eyeChk = new Vector3f();
+    private static final float[] eyeVp = new float[3];
     private static float eyeDiffMax, eyeDiffSum;
     private static int eyeDiffFrames;
     private static boolean eyeChkFirst;
@@ -794,7 +795,8 @@ public final class ADS {
         // 1.8.15 (ZEDGROUND): magnified scopes use it again, PUBG style - the view zooms only until the eyepiece fills
         // the lens size on screen (scopeViewMag), the scope body and the gun stay visible around it, and the full
         // magnification is inside the lens. Untick "Picture-in-picture" for the full-screen scope view.
-        return S.pip && !Pip.broken && P.mode == 2 && VP.firstPerson();
+        // 1.10.0 (ZEDGROUND): picture-in-picture is retired - one world render, scopes are a 2D lens over the zoomed view
+        return false;
     }
 
     static boolean pipActive() {
@@ -1406,7 +1408,10 @@ public final class ADS {
                         var47 = Math.max(tubeEyeR * 1.2F, Math.min(var47, var52));
                     }
 
-                    modelScope = var5 == 2 && P.mag >= 1.9F && !pipNow() && !reflexWin && tubeEyeR > 0.0F;
+                    // 1.10.0: the 3D scope window (1.9.0-1.9.4) is retired. It needs the gun model to sit exactly on the view
+                    // axis every frame, which it does not while turning. Magnified scopes hide the gun once fully up and the
+                    // Lua overlay draws the lens (ring, dim, reticle, eye box) at the screen centre, where the shots go.
+                    modelScope = false;
                     compressK = 1.0F;
                     if (!pipNow() && eShared > 0.0F && fovInRad > 0.0F && fovOutRad > 0.0F && fovInRad < 3.1F && fovOutRad < 3.1F) {
                         // PUBG-style weapon field of view: the world is zoomed, the arms and gun keep their unzoomed size
@@ -2534,12 +2539,12 @@ public final class ADS {
         var3.normalize();
     }
 
-    /** 1.9.4: how far GunWorks' eye (E, converted to render space) is from Viewpoint's camera eye, logged per raise. */
+    /** 1.10.0: GunWorks' eye against the eye Viewpoint clears the first-person body around (CameraClear), same space. */
     private static void eyeCheck(IsoPlayer pl, float ang) {
         try {
             if (!lensUp) {
                 if (eyeDiffFrames > 0) {
-                    Log.info(String.format(Locale.ROOT, "eye check: GunWorks eye vs Viewpoint camera max %.1f mm, mean %.1f mm over %d frames (weapon=%s mode=%d mag=%.2f)",
+                    Log.info(String.format(Locale.ROOT, "eye check: GunWorks eye vs Viewpoint eye max %.1f mm, mean %.1f mm over %d frames (weapon=%s mode=%d mag=%.2f)",
                         eyeDiffMax * 1000.0F, eyeDiffSum / eyeDiffFrames * 1000.0F, eyeDiffFrames, P.weaponId, P.mode, P.mag));
                     eyeDiffFrames = 0;
                     eyeDiffMax = 0.0F;
@@ -2548,14 +2553,21 @@ public final class ADS {
                 }
                 return;
             }
-            cmsToRender(E, pl, ang, eyeChk);
-            float dx = eyeChk.x - eyeRX, dy = eyeChk.y - eyeRY, dz = eyeChk.z - eyeRZ;
+            if (!LensMask.readEye(eyeVp)) {
+                if (!eyeChkFirst) {
+                    eyeChkFirst = true;
+                    Log.info("eye check: Viewpoint eye not readable");
+                }
+                return;
+            }
+            cmsVecToRender(eyeChk.set(E), ang, eyeChk);
+            float dx = eyeChk.x - eyeVp[0], dy = eyeChk.y - eyeVp[1], dz = eyeChk.z - eyeVp[2];
             float d = (float)Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (!Float.isFinite(d)) return;
             if (!eyeChkFirst) {
                 eyeChkFirst = true;
-                Log.info(String.format(Locale.ROOT, "eye check: first frame GunWorks eye (%.4f,%.4f,%.4f) Viewpoint eye (%.4f,%.4f,%.4f) diff (%.4f,%.4f,%.4f) = %.1f mm, eye source %s",
-                    eyeChk.x, eyeChk.y, eyeChk.z, eyeRX, eyeRY, eyeRZ, dx, dy, dz, d * 1000.0F, eyeSrc));
+                Log.info(String.format(Locale.ROOT, "eye check: first frame E raw (%.4f,%.4f,%.4f) E render (%.4f,%.4f,%.4f) Viewpoint eye (%.4f,%.4f,%.4f) diff (%.4f,%.4f,%.4f) = %.1f mm, angle %.3f, eye source %s, dot (%.0f,%.0f) window (%.0f,%.0f) r %.0f",
+                    E.x, E.y, E.z, eyeChk.x, eyeChk.y, eyeChk.z, eyeVp[0], eyeVp[1], eyeVp[2], dx, dy, dz, d * 1000.0F, ang, eyeSrc, ovDotX, ovDotY, ovWinX, ovWinY, ovWinR));
             }
             if (d > eyeDiffMax) eyeDiffMax = d;
             eyeDiffSum += d;

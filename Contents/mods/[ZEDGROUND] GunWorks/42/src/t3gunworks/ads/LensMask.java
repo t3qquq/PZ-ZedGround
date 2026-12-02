@@ -121,6 +121,21 @@ public final class LensMask {
         }
     }
 
+    /** 1.10.0: Viewpoint's first-person eye (the point its body clear is centred on), for diagnostics. */
+    public static boolean readEye(float[] out) {
+        if (!eyeFields()) {
+            return false;
+        }
+        try {
+            out[0] = fEyeX.getFloat(null);
+            out[1] = fEyeY.getFloat(null);
+            out[2] = fEyeZ.getFloat(null);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static boolean eyeFields() {
         if (!eyeFieldsTried) {
             eyeFieldsTried = true;
