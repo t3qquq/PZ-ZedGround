@@ -281,6 +281,15 @@ public final class AdsPatches {
         }
     }
 
+    /** 1.10.1: while aiming, the hands and the gun are drawn with the world camera instead of Viewpoint's hand camera. */
+    @Patch(className = "viewpoint.SceneDrawer", methodName = "hand")
+    public static class HandCameraAlign {
+        @OnExit
+        public static void exit() {
+            HandCamera.afterHand();
+        }
+    }
+
     @Patch(className = "viewpoint.SceneDrawer", methodName = "drawFrame")
     public static class PipFrame {
         @OnExit
