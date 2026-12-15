@@ -8,6 +8,7 @@ import t3gunworks.projectile.BallisticsManager;
 import zombie.inventory.types.HandWeapon;
 import zombie.network.GameServer;
 import zombie.network.PacketTypes;
+import zombie.network.anticheats.Result;
 import zombie.network.packets.hit.PlayerHit;
 
 /**
@@ -351,14 +352,15 @@ public final class Hooks {
         }
     }
 
-    public static String widenLongDistance(Object packet, String result) {
-        if (result == null || !result.startsWith("distance=")) return result;
+    /** 42.23: validate returns a Result (was a String, null = accepted); only its distance rejection is widened. */
+    public static Result widenLongDistance(Object packet, Result result) {
+        if (result == null || result.isAccepted()) return result;
         try {
             if (!GameServer.server || !(packet instanceof PlayerHit p)) return result;
             HandWeapon w = p.getHandWeapon();
             if (w == null || !w.isAimedFirearm()) return result;
-            float d = ((zombie.network.anticheats.AntiCheatHitLongDistance.IAntiCheat) packet).getDistance();
-            return d <= ServerValidator.allowedDistance(w) ? null : result;
+            float d = p.getDistance();
+            return d <= ServerValidator.allowedDistance(w) ? Result.ACCEPT : result;
         } catch (Throwable t) {
             Log.errorOnce("widenLongDistance", t);
             return result;

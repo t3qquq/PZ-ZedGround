@@ -30,7 +30,7 @@ public class ObjectHitsTests {
     }
 
     public static void main(String[] a) throws Exception {
-        zombie.core.random.RandStandard.INSTANCE.init(); // offline: the game's RNG (GameClient's static init uses it)
+        // 42.23: RandStandard seeds itself in its constructor (no init() any more)
         Method sim = BallisticsManager.class.getDeclaredMethod("simulate", BallisticProjectile.class, double.class);
         sim.setAccessible(true);
 

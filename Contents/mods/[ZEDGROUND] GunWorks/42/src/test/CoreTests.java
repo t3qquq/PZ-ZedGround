@@ -236,7 +236,7 @@ public class CoreTests {
         // hit packet (42.22: zombie.network.fields.hit.Hit, hitHead byte) carries the exact part and the
         // projectile marker without disturbing vanilla's head value
         zombie.network.fields.hit.Hit wh = new zombie.network.fields.hit.Hit();
-        wh.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 1, false, false, false, true), false, 10f);
+        wh.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 1, false, false, false, true, false), false, 10f);
         t3gunworks.combat.TargetedWound.markBallistic(wh);
         t3gunworks.combat.TargetedWound.encode(wh, HitVolumes.T_FOOT_R);
         int rawHead = t3gunworks.combat.TargetedWound.raw(wh);
@@ -246,13 +246,13 @@ public class CoreTests {
         t3gunworks.combat.TargetedWound.strip(wh, rawHead);
         check(t3gunworks.combat.TargetedWound.raw(wh) == 1, "stripping leaves vanilla's head value only");
         zombie.network.fields.hit.Hit plain = new zombie.network.fields.hit.Hit();
-        plain.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 3, true, false, false, true), false, 10f);
+        plain.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 3, true, false, false, true, false), false, 10f);
         check(t3gunworks.combat.TargetedWound.decode(plain) == -1, "vanilla packet has no part");
         check(!t3gunworks.combat.TargetedWound.isBallistic(t3gunworks.combat.TargetedWound.raw(plain)), "vanilla packet has no projectile marker");
         for (int k = 0; k <= 16; k++) {
             for (int head = 0; head <= 3; head++) {
                 zombie.network.fields.hit.Hit h = new zombie.network.fields.hit.Hit();
-                h.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) head, false, false, false, true), false, 1f);
+                h.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) head, false, false, false, true, false), false, 1f);
                 t3gunworks.combat.TargetedWound.encode(h, k);
                 int r = t3gunworks.combat.TargetedWound.raw(h);
                 check(t3gunworks.combat.TargetedWound.decode(h) == k && (r & t3gunworks.combat.TargetedWound.HEAD_MASK) == head

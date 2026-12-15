@@ -10,12 +10,12 @@ public class ServerPacketCheck {
         try {
             zombie.network.GameServer.server = true;
             zombie.network.fields.hit.Hit hit = new zombie.network.fields.hit.Hit();
-            hit.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 1, false, false, false, true), false, 12f);
+            hit.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 1, false, false, false, true, false), false, 12f);
             t3gunworks.combat.TargetedWound.markBallistic(hit);
             t3gunworks.combat.TargetedWound.encode(hit, 14);
             int raw = t3gunworks.combat.TargetedWound.raw(hit);
             zombie.network.fields.hit.Hit vanilla = new zombie.network.fields.hit.Hit();
-            vanilla.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 2, false, false, false, true), false, 3f);
+            vanilla.set(0f, 0f, 0f, new zombie.CombatManager.HitData((byte) 2, false, false, false, true, false), false, 3f);
 
             zombie.network.packets.hit.PlayerHitPlayerPacket sub = new zombie.network.packets.hit.PlayerHitPlayerPacket();
             t3gunworks.network.ServerHits.hitsOf(sub).add(hit);
@@ -41,11 +41,11 @@ public class ServerPacketCheck {
             // vanilla's roll recomputes the head value as 0 for firearms; the hook restores the shooter's
             Field hitData = zombie.network.fields.hit.Hit.class.getDeclaredField("hitData");
             hitData.setAccessible(true);
-            hitData.set(hit, new zombie.CombatManager.HitData((byte) 0, false, false, true, true));
+            hitData.set(hit, new zombie.CombatManager.HitData((byte) 0, false, false, true, true, false));
             t3gunworks.Hooks.hitRolled(hit, true);
             zombie.CombatManager.HitData kept = (zombie.CombatManager.HitData) hitData.get(hit);
             OfflinePatchTest.check(kept.hitHead() == 1 && kept.isPiercedTargetDamageReduction(), "head hit of a projectile survives the server's roll");
-            hitData.set(vanilla, new zombie.CombatManager.HitData((byte) 0, false, false, false, true));
+            hitData.set(vanilla, new zombie.CombatManager.HitData((byte) 0, false, false, false, true, false));
             t3gunworks.Hooks.hitRolled(vanilla, true);
             OfflinePatchTest.check(((zombie.CombatManager.HitData) hitData.get(vanilla)).hitHead() == 0, "a vanilla hit keeps the server's own head value");
 

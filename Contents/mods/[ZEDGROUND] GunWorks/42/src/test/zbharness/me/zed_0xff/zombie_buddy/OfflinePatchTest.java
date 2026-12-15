@@ -26,7 +26,11 @@ public class OfflinePatchTest {
         Loader.g_instrumentation = inst;
         // static initialisers of the packet classes reach ServerOptions, which needs the game's random generator
         Class<?> rand = Class.forName("zombie.core.random.RandStandard");
-        rand.getMethod("init").invoke(rand.getField("INSTANCE").get(null));
+        try {
+            rand.getMethod("init").invoke(rand.getField("INSTANCE").get(null));
+        } catch (NoSuchMethodException e) {
+            // 42.23: RandStandard seeds itself in its constructor
+        }
         // -Dpreload=true: load the targets first, so the patches go in by retransformation - that is how it
         // happens in the game, where these classes are in use long before a mod's jar is loaded.
         if (Boolean.getBoolean("preload")) {

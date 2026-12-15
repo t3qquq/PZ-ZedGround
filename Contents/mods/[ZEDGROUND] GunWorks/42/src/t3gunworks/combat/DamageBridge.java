@@ -196,12 +196,13 @@ public final class DamageBridge {
             }
             HitReactionNetworkAI.calculateHitReactionFromWeapon(owner, target, weapon);
             if (GameClient.client) {
-                // 42.22 hit entry (vanilla: CombatManager.addTargetHitCharacter). hitHead > 0 is vanilla's "head
+                // 42.22 hit entry (vanilla: CombatManager.addTargetHitCharacter). 42.23 added HitData.isMiss (false here:
+                // the projectile hit). hitHead > 0 is vanilla's "head
                 // was hit" value; the damage is what Hit() just returned on this client.
                 Hit hit = new Hit();
                 Vector2 dir = target.getHitDir();
                 hit.set(target.getHitForce(), dir != null ? dir.x : 0f, dir != null ? dir.y : 0f,
-                    new CombatManager.HitData((byte) (headHit ? 1 : 0), false, false, pierced, true), false, hitDamage);
+                    new CombatManager.HitData((byte) (headHit ? 1 : 0), false, false, pierced, true, false), false, hitDamage);
                 // Only when the server runs this jar: mark the hit as decided by a projectile (since 42.22 the
                 // server would otherwise roll hit chance and damage for players and animals itself) and add the
                 // exact part in the spare bits of the hitHead byte. The server clears those bits before vanilla

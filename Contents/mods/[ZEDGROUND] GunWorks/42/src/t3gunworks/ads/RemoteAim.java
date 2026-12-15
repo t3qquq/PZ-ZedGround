@@ -83,7 +83,7 @@ final class RemoteAim {
     private static IsoPlayer find(int var0) {
         try {
             if (GameClient.client && GameClient.instance != null) {
-                ArrayList var1 = GameClient.instance.getPlayers();
+                java.util.List var1 = GameClient.instance.getPlayers();
 
                 for (int var2 = 0; var2 < var1.size(); var2++) {
                     IsoPlayer var3 = (IsoPlayer)var1.get(var2);

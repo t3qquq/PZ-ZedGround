@@ -89,7 +89,7 @@ public class VerifyTargets {
                     if (enter) return "@Return on OnEnter";
                     Class<?> rt = target.getReturnType();
                     if (rt == void.class) return "@Return on void method";
-                    if (p.getType() != Object.class && p.getType() != rt) return "return is " + rt.getName() + ", advice wants " + p.getType().getName();
+                    if (p.getType() != Object.class && !p.getType().getName().equals(rt.getName())) return "return is " + rt.getName() + ", advice wants " + p.getType().getName();
                 } else if (an instanceof Patch.This) {
                     if (java.lang.reflect.Modifier.isStatic(target.getModifiers())) return "@This on static method";
                 }

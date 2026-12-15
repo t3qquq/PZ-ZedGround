@@ -37,7 +37,7 @@ final class RemotePresence {
 
             try {
                 if (GameClient.client && GameClient.instance != null) {
-                    ArrayList var11 = GameClient.instance.getPlayers();
+                    java.util.List var11 = GameClient.instance.getPlayers();
 
                     for (int var2 = 0; var2 < var11.size(); var2++) {
                         consider((IsoPlayer)var11.get(var2), var0);

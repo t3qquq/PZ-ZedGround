@@ -227,7 +227,7 @@ public final class ServerHits {
         try {
             if (hitDataField.get(hit) instanceof CombatManager.HitData d && d.hitHead() == 0) {
                 hitDataField.set(hit, new CombatManager.HitData((byte) (raw & TargetedWound.HEAD_MASK), d.hitLegs(), d.isIgnoreDamage(),
-                    d.isPiercedTargetDamageReduction(), d.isValidHitLocation()));
+                    d.isPiercedTargetDamageReduction(), d.isValidHitLocation(), d.isMiss()));
             }
         } catch (IllegalAccessException | RuntimeException e) {
             Log.errorOnce("keeping the head hit of a projectile", e);
